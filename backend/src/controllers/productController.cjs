@@ -1,5 +1,6 @@
 const { Op } = require('sequelize')
 const { Product, Category } = require('../models/index.cjs')
+const { uploadImage } = require('../services/cloudinaryService.cjs')
 
 // GET /api/products
 const getProducts = async (req, res, next) => {
@@ -105,13 +106,19 @@ const createProduct = async (req, res, next) => {
       category_id,
       material_type,
       stock_quantity,
-      image_url,
     } = req.body
 
     if (!name || price === undefined) {
       return res.status(400).json({
         message: 'Name and price are required',
       })
+    }
+
+    let image_url = null
+
+    if (req.file) {
+      const uploadedImage = await uploadImage(req.file.buffer)
+      image_url = uploadedImage.url
     }
 
     const product = await Product.create({
