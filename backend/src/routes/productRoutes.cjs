@@ -1,6 +1,8 @@
 const express = require('express')
 
 const upload = require('../middleware/upload.cjs')
+const { authenticate } = require('../middleware/auth.cjs')
+const { requireAdmin } = require('../middleware/role.cjs')
 
 const {
   getProducts,
@@ -14,8 +16,27 @@ const router = express.Router()
 
 router.get('/', getProducts)
 router.get('/:id', getProductById)
-router.post('/', upload.single('image'), createProduct)
-router.put('/:id', updateProduct)
-router.delete('/:id', deleteProduct)
+
+router.post(
+  '/',
+  authenticate,
+  requireAdmin,
+  upload.single('image'),
+  createProduct
+)
+
+router.put(
+  '/:id',
+  authenticate,
+  requireAdmin,
+  updateProduct
+)
+
+router.delete(
+  '/:id',
+  authenticate,
+  requireAdmin,
+  deleteProduct
+)
 
 module.exports = router

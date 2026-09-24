@@ -1,5 +1,6 @@
 const express = require('express')
 const productRoutes = require('./productRoutes.cjs')
+const authRoutes = require('./authRoutes.cjs')
 
 const router = express.Router()
 
@@ -8,5 +9,6 @@ router.get('/health', (req, res) => {
 })
 
 router.use('/products', productRoutes)
+router.use('/auth', authRoutes)
 
 module.exports = router
