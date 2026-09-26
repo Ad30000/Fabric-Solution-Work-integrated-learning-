@@ -31,6 +31,14 @@ module.exports = (sequelize) => {
   User.associate = (models) => {
     User.hasMany(models.Order, { foreignKey: 'user_id' })
     User.hasMany(models.QuoteRequest, { foreignKey: 'user_id' })
+    User.hasMany(models.InventoryAdjustment, {
+      foreignKey: 'admin_id',
+      as: 'InventoryAdjustments',
+    })
+    User.hasMany(models.OrderStatusHistory, {
+      foreignKey: 'changed_by_admin_id',
+      as: 'OrderStatusChanges',
+    })
   }
 
   return User
