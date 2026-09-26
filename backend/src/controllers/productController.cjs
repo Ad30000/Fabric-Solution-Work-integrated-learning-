@@ -100,13 +100,16 @@ const getProductById = async (req, res, next) => {
 const createProduct = async (req, res, next) => {
   try {
     const {
-      name,
-      description,
-      price,
-      category_id,
-      material_type,
-      stock_quantity,
-    } = req.body
+  name,
+  description,
+  price,
+  sale_price,
+  on_sale,
+  featured,
+  category_id,
+  material_type,
+  stock_quantity,
+} = req.body
 
     if (!name || price === undefined) {
       return res.status(400).json({
@@ -122,15 +125,18 @@ const createProduct = async (req, res, next) => {
     }
 
     const product = await Product.create({
-      name,
-      description,
-      price,
-      category_id,
-      material_type,
-      stock_quantity,
-      image_url,
-      is_active: true,
-    })
+  name,
+  description,
+  price,
+  sale_price,
+  on_sale,
+  featured,
+  category_id,
+  material_type,
+  stock_quantity,
+  image_url,
+  is_active: true,
+})
 
     res.status(201).json(product)
   } catch (error) {
@@ -150,14 +156,17 @@ const updateProduct = async (req, res, next) => {
     }
 
     const allowedFields = [
-      'name',
-      'description',
-      'price',
-      'category_id',
-      'material_type',
-      'stock_quantity',
-      'image_url',
-    ]
+  'name',
+  'description',
+  'price',
+  'sale_price',
+  'on_sale',
+  'featured',
+  'category_id',
+  'material_type',
+  'stock_quantity',
+  'image_url',
+]
 
     allowedFields.forEach((field) => {
       if (req.body[field] !== undefined) {
