@@ -106,6 +106,8 @@ function ProductCard({
 
     localStorage.setItem('kzn_cart', JSON.stringify(updatedCart))
 
+    window.dispatchEvent(new Event('cartUpdated'))
+
     setAddingToCart(true)
 
     window.setTimeout(() => {

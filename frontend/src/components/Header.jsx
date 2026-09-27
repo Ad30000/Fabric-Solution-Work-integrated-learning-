@@ -1,13 +1,47 @@
+import { useEffect, useState } from 'react'
 import { ShoppingCart, UserRound } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
 export default function Header() {
+  const [cartCount, setCartCount] = useState(0)
+
   const navLinkClass = ({ isActive }) =>
     `text-[17px] font-medium transition-colors ${
       isActive
         ? 'text-red-500'
         : 'text-white hover:text-red-500'
     }`
+
+  useEffect(() => {
+    function updateCartCount() {
+      try {
+        const cart = JSON.parse(
+          localStorage.getItem('kzn_cart') || '[]'
+        )
+
+        const count = cart.reduce(
+          (total, item) =>
+            total + Number(item.quantity || 0),
+          0
+        )
+
+        setCartCount(count)
+      } catch {
+        setCartCount(0)
+      }
+    }
+
+    updateCartCount()
+
+    window.addEventListener('cartUpdated', updateCartCount)
+
+    return () => {
+      window.removeEventListener(
+        'cartUpdated',
+        updateCartCount
+      )
+    }
+  }, [])
 
   return (
     <header className="h-20 bg-black text-white">
@@ -52,20 +86,31 @@ export default function Header() {
 
         {/* Actions */}
         <div className="ml-12 flex items-center gap-6">
+          {/* Cart */}
           <Link
-            to="/cart"
-            aria-label="Shopping cart"
-            className="text-white transition-colors hover:text-red-500"
-          >
-            <ShoppingCart size={22} strokeWidth={1.8} />
-          </Link>
+  to="/cart"
+  aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
+  className="relative text-white transition-colors hover:text-red-500"
+>
+  <ShoppingCart size={22} strokeWidth={1.8} />
 
+  {cartCount > 0 && (
+    <span className="absolute -right-3 -top-4 flex h-7 min-w-7 items-center justify-center rounded-full bg-red-600 px-1.5 text-sm font-bold text-white">
+      {cartCount > 99 ? '99+' : cartCount}
+    </span>
+  )}
+</Link>
+
+          {/* Account */}
           <Link
             to="/profile"
             aria-label="Account"
             className="text-white transition-colors hover:text-red-500"
           >
-            <UserRound size={21} strokeWidth={1.8} />
+            <UserRound
+              size={21}
+              strokeWidth={1.8}
+            />
           </Link>
         </div>
       </div>
