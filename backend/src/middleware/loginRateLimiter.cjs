@@ -1,5 +1,6 @@
 const rateLimit = require('express-rate-limit')
 
+//Adam. E,(N/A)
 const adminLoginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
@@ -17,3 +18,10 @@ const adminLoginRateLimiter = rateLimit({
 module.exports = {
   adminLoginRateLimiter,
 }
+
+// Title: Hello-INSY7314
+// Author: Adam. E
+// Date: (N/A)
+// Version: 1
+// Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git
+

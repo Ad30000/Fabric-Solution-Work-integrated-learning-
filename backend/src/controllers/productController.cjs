@@ -2,6 +2,7 @@ const { Op } = require('sequelize')
 const { Product, Category } = require('../models/index.cjs')
 const { uploadImage } = require('../services/cloudinaryService.cjs')
 
+//Adam. E,(N/A)
 // GET /api/products
 const getProducts = async (req, res, next) => {
   try {
@@ -16,7 +17,8 @@ const getProducts = async (req, res, next) => {
     const where = {
       is_active: true,
     }
-
+    
+    // Sequelize,(N/A)
     // Keyword search
     if (search) {
       where[Op.or] = [
@@ -212,3 +214,15 @@ module.exports = {
   updateProduct,
   deleteProduct,
 }
+
+// Title: Hello-INSY7314
+// Author: Adam. E
+// Date: (N/A)
+// Version: 1
+// Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git
+
+// Title: Model Querying - Basics
+// Author: Sequelize
+// Date: (N/A)
+// Version: 1
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/ 

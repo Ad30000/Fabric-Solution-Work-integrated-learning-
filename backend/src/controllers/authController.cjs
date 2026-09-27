@@ -22,6 +22,7 @@ const login = async (req, res, next) => {
       })
     }
 
+    //Adam. E,(N/A)
     const passwordMatches = await bcrypt.compare(
       password,
       user.password_hash
@@ -45,6 +46,7 @@ const login = async (req, res, next) => {
       }
     )
 
+    //MDN,(N/A)
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
@@ -68,3 +70,15 @@ const login = async (req, res, next) => {
 module.exports = {
   login,
 }
+
+// Title: Secure cookie configuration
+// Author: Mdn
+// Date: (N/A)
+// Version: 1
+// Availability: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/Cookies 
+
+// Title: Hello-INSY7314
+// Author: Adam. E
+// Date: (N/A)
+// Version: 1
+// Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git

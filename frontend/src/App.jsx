@@ -1,3 +1,4 @@
+// React Router, (N/A) 
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
@@ -26,3 +27,9 @@ function App() {
 }
 
 export default App
+
+// Title: Router
+// Author: React Router
+// Date: (N/A)
+// Version: 1
+// Availability: https://reactrouter.com/ 

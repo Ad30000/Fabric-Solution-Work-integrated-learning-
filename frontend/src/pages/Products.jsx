@@ -75,6 +75,7 @@ function ProductCard({
       return
     }
 
+     //MDN,(N/A)
     const existingCart = JSON.parse(
       localStorage.getItem('kzn_cart') || '[]'
     )
@@ -819,3 +820,9 @@ export default function Products() {
     </div>
   )
 }
+
+// Title: Web Storage API
+// Author: MDN
+// Date: (N/A)
+// Version: 1
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API

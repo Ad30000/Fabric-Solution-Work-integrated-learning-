@@ -16,6 +16,7 @@ export default function Header() {
     function updateCartCount() {
       try {
         const cart = JSON.parse(
+           //MDN,(N/A)
           localStorage.getItem('kzn_cart') || '[]'
         )
 
@@ -117,3 +118,9 @@ export default function Header() {
     </header>
   )
 }
+
+// Title: Web Storage API
+// Author: MDN
+// Date: (N/A)
+// Version: 1
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API

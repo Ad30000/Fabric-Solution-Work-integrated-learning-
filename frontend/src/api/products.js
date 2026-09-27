@@ -1,3 +1,4 @@
+// Vite, (N/A)
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 
@@ -32,3 +33,9 @@ export async function getProduct(id) {
 
   return response.json()
 }
+
+// Title: Env Variables and Modes
+// Author: Vite
+// Date: (N/A)
+// Version: 1
+// Availability: https://vite.dev/guide/
