@@ -119,10 +119,10 @@ export default function Header() {
             )}
           </Link>
 
-          {/* Account */}
+          {/* Admin Login */}
           <Link
-            to="/profile"
-            aria-label="Account"
+            to="/admin/login"
+            aria-label="Admin Login"
             className="hidden text-white transition-colors hover:text-red-500 sm:block"
           >
             <UserRound size={21} strokeWidth={1.8} />
@@ -189,11 +189,11 @@ export default function Header() {
             </NavLink>
 
             <NavLink
-              to="/profile"
+              to="/admin/login"
               className={navLinkClass}
               onClick={closeMobileMenu}
             >
-              Account
+              Admin Login
             </NavLink>
           </div>
        
