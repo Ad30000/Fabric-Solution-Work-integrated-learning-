@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
-import { ShoppingCart, UserRound } from 'lucide-react'
+import {
+  Menu,
+  ShoppingCart,
+  UserRound,
+  X,
+} from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 
 export default function Header() {
   const [cartCount, setCartCount] = useState(0)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const navLinkClass = ({ isActive }) =>
     `text-[17px] font-medium transition-colors ${
@@ -16,7 +22,7 @@ export default function Header() {
     function updateCartCount() {
       try {
         const cart = JSON.parse(
-           //MDN,(N/A)
+          //MDN,(N/A)
           localStorage.getItem('kzn_cart') || '[]'
         )
 
@@ -44,30 +50,39 @@ export default function Header() {
     }
   }, [])
 
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false)
+  }
+
   return (
-    <header className="h-20 bg-black text-white">
-      <div className="mx-auto flex h-full max-w-[1780px] items-center px-6 lg:px-8">
+    <header className="relative bg-black text-white">
+      <div className="mx-auto flex min-h-20 max-w-[1780px] items-center px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-600">
-            <span className="text-[17px] font-medium text-white">
+        <Link
+          to="/"
+          className="flex min-w-0 items-center gap-2 sm:gap-3"
+          onClick={closeMobileMenu}
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 sm:h-12 sm:w-12">
+            <span className="text-sm font-medium text-white sm:text-[17px]">
               KZN
             </span>
           </div>
 
-          <div className="leading-none">
-            <div className="text-[22px] font-semibold tracking-tight text-white">
+          <div className="min-w-0 leading-none">
+            <div className="truncate text-base font-semibold tracking-tight text-white sm:text-[22px]">
               KZN Fasteners &amp; Fabrics
             </div>
 
-            <div className="mt-1.5 text-[14px] text-gray-400">
+            <div className="mt-1 hidden text-[14px] text-gray-400 sm:block">
               Quality Upholstery Supplies
             </div>
           </div>
+          
         </Link>
 
-        {/* Navigation */}
-        <nav className="ml-auto flex items-center gap-7">
+        {/* Desktop Navigation */}
+        <nav className="ml-auto hidden items-center gap-7 lg:flex">
           <NavLink to="/" className={navLinkClass}>
             Home
           </NavLink>
@@ -86,35 +101,104 @@ export default function Header() {
         </nav>
 
         {/* Actions */}
-        <div className="ml-12 flex items-center gap-6">
+        <div className="ml-auto flex items-center gap-4 lg:ml-12 lg:gap-6">
           {/* Cart */}
           <Link
-  to="/cart"
-  aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
-  className="relative text-white transition-colors hover:text-red-500"
->
-  <ShoppingCart size={22} strokeWidth={1.8} />
+            to="/cart"
+            aria-label={`Shopping cart${
+              cartCount > 0 ? `, ${cartCount} items` : '...'
+            }`}
+            className="relative text-white transition-colors hover:text-red-500"
+          >
+            <ShoppingCart size={22} strokeWidth={1.8} />
 
-  {cartCount > 0 && (
-    <span className="absolute -right-3 -top-4 flex h-7 min-w-7 items-center justify-center rounded-full bg-red-600 px-1.5 text-sm font-bold text-white">
-      {cartCount > 99 ? '99+' : cartCount}
-    </span>
-  )}
-</Link>
+            {cartCount > 0 && (
+              <span className="absolute -right-3 -top-4 flex h-7 min-w-7 items-center justify-center rounded-full bg-red-600 px-1.5 text-sm font-bold text-white">
+                {cartCount > 99 ? '99+' : cartCount}
+              </span>
+            )}
+          </Link>
 
           {/* Account */}
           <Link
             to="/profile"
             aria-label="Account"
-            className="text-white transition-colors hover:text-red-500"
+            className="hidden text-white transition-colors hover:text-red-500 sm:block"
           >
-            <UserRound
-              size={21}
-              strokeWidth={1.8}
-            />
+            <UserRound size={21} strokeWidth={1.8} />
           </Link>
+
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            aria-label={
+              mobileMenuOpen
+                ? 'Close navigation menu'
+                : 'Open navigation menu'
+            }
+            aria-expanded={mobileMenuOpen}
+            onClick={() =>
+              setMobileMenuOpen((open) => !open)
+            }
+            className="rounded-md p-1 text-white transition-colors hover:text-red-500 lg:hidden"
+          >
+            {mobileMenuOpen ? (
+              <X size={24} />
+            ) : (
+              <Menu size={24} />
+            )}
+          </button>
         </div>
-      </div>
+        </div>
+      
+
+      {/* Mobile Navigation */}
+      {mobileMenuOpen && (
+        <nav className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
+          <div className="flex flex-col">
+            <NavLink
+              to="/"
+              className={navLinkClass}
+              onClick={closeMobileMenu}
+            >
+              Home
+            </NavLink>
+
+            <NavLink
+              to="/products"
+              className={navLinkClass}
+              onClick={closeMobileMenu}
+            >
+              Products
+            </NavLink>
+
+            <NavLink
+              to="/quote"
+              className={navLinkClass}
+              onClick={closeMobileMenu}
+            >
+              Request Quote
+            </NavLink>
+
+            <NavLink
+              to="/track-order"
+              className={navLinkClass}
+              onClick={closeMobileMenu}
+            >
+              Track Order
+            </NavLink>
+
+            <NavLink
+              to="/profile"
+              className={navLinkClass}
+              onClick={closeMobileMenu}
+            >
+              Account
+            </NavLink>
+          </div>
+       
+        </nav>
+      )}
     </header>
   )
 }
