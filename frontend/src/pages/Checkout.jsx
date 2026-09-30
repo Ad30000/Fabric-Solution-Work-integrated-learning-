@@ -1,0 +1,211 @@
+// src/pages/Checkout.jsx
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CreditCard } from 'lucide-react';
+import { useCart } from '../context/CartContext';
+
+export default function Checkout() {
+  const { cartItems, subtotal, totalItems } = useCart();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    address: '',
+  });
+
+  const handleChange = (e) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // TODO: redirect to PayFast with cart totals + customer info
+    console.log('Order submitted:', { form, cartItems, subtotal });
+    alert('Redirecting to PayFast...');
+  };
+
+  // Optional: kick back to cart if empty
+  if (cartItems.length === 0) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
+        <h2 className="text-2xl font-bold text-gray-900 mb-3">Your cart is empty</h2>
+        <p className="text-gray-500 mb-6">Add items before checking out.</p>
+        <button
+          onClick={() => navigate('/products')}
+          className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-md"
+        >
+          Shop Now
+        </button>
+      </div>
+    );
+  }
+
+  const inputClass =
+    'w-full px-4 py-3 bg-gray-100 border border-transparent rounded-md text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition';
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-10">
+      <h1 className="text-4xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {/* LEFT COLUMN: FORM */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Customer Information */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6">
+              Customer Information
+            </h2>
+
+            <form id="checkout-form" onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="fullName"
+                  value={form.fullName}
+                  onChange={handleChange}
+                  placeholder="John Doe"
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="john@example.com"
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Phone Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="tel"
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  placeholder="+27 12 345 6789"
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                  Delivery Address <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  name="address"
+                  value={form.address}
+                  onChange={handleChange}
+                  placeholder="123 Main Street, City, Province, Postal Code"
+                  required
+                  rows={3}
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+            </form>
+          </div>
+
+          {/* Payment Method */}
+          <div className="bg-white border border-gray-200 rounded-lg p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-6 flex items-center gap-2">
+              <CreditCard size={20} /> Payment Method
+            </h2>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
+              <p className="text-sm text-blue-800">
+                You will be redirected to our secure payment gateway (Yoco) to
+                complete your payment.
+              </p>
+            </div>
+
+            <p className="text-sm text-gray-500">
+              We accept all major credit cards, debit cards, and instant EFT payments.
+            </p>
+          </div>
+
+          {/* Pay Now button (outside form, submits via form="checkout-form") */}
+          <button
+            type="submit"
+            form="checkout-form"
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-md transition text-base"
+          >
+            Pay Now
+          </button>
+        </div>
+
+        {/* RIGHT COLUMN: ORDER SUMMARY */}
+        <div className="lg:col-span-1">
+          <div className="bg-white border border-gray-200 rounded-lg p-6 sticky top-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-5">
+              Order Summary
+            </h2>
+
+            {/* Cart items — dynamic */}
+            <div className="space-y-4 pb-5 border-b border-gray-200">
+              {cartItems.map((item) => {
+                const image = item.image_url || item.image;
+                const lineTotal = Number(item.price) * item.quantity;
+
+                return (
+                  <div key={item.id} className="flex items-center gap-3">
+                    <img
+                      src={image || 'https://via.placeholder.com/60'}
+                      alt={item.name}
+                      className="w-14 h-14 object-cover rounded-md bg-gray-100 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-gray-500">Qty: {item.quantity}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-gray-900 whitespace-nowrap">
+                      R{lineTotal.toFixed(2)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Totals */}
+            <div className="space-y-3 py-5 border-b border-gray-200">
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>Subtotal</span>
+                <span>R{subtotal.toFixed(2)}</span>
+              </div>
+              <div className="flex justify-between text-sm text-gray-600">
+                <span>Delivery</span>
+                <span className="text-green-600 font-medium">
+                  Calculated at dispatch
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-5">
+              <span className="text-lg font-bold text-gray-900">Total</span>
+              <span className="text-2xl font-bold text-red-600">
+                R{subtotal.toFixed(2)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
