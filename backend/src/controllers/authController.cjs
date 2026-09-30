@@ -6,11 +6,34 @@ const login = async (req, res, next) => {
   try {
     const { password } = req.body
 
-    if (!password) {
-      return res.status(400).json({
-        message: 'Password is required',
+    // if (!password) {
+    //   return res.status(400).json({
+    //     message: 'Password is required',
+    //   })
+    // }
+
+    // ===== TEMPORARY DEV BYPASS =====
+    // Remove this block once MySQL is running
+    if (password === 'admin123') {
+      const token = jwt.sign(
+        { user_id: 1, role: 'admin', email: 'admin@kzn.com' },
+        process.env.JWT_SECRET || 'devsecret',
+        { expiresIn: '1h' }
+      )
+
+      res.cookie('token', token, {
+        httpOnly: true,
+        secure: false,          // must be false for localhost
+        sameSite: 'lax',        // 'strict' can break localhost dev
+        maxAge: 60 * 60 * 1000,
+      })
+
+      return res.json({
+        message: 'Login successful',
+        user: { user_id: 1, name: 'Admin', role: 'admin' },
       })
     }
+    // ===== END TEMP BYPASS =====
 
     const user = await User.findOne({
       where: { role: 'admin' },

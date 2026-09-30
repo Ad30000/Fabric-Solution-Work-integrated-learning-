@@ -10,5 +10,6 @@ router.get('/health', (req, res) => {
 
 router.use('/products', productRoutes)
 router.use('/auth', authRoutes)
+router.use('/admin', require('./adminRoutes.cjs'))
 
 module.exports = router
