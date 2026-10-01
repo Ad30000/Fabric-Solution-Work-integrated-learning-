@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { apiFetch } from '../lib/api';
 
 export default function Checkout() {
-  const { cartItems, subtotal, totalItems } = useCart();
+  const { cartItems, subtotal, totalItems, clearCart } = useCart();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -19,12 +20,37 @@ export default function Checkout() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    // TODO: redirect to PayFast with cart totals + customer info
-    console.log('Order submitted:', { form, cartItems, subtotal });
-    alert('Redirecting to PayFast...');
-  };
+ const handleSubmit = async (e) => {
+  e.preventDefault()
+
+  try {
+    // ✅ Send ONLY product_id + quantity (no prices!)
+    const orderPayload = {
+        items: cartItems.map((item) => ({
+        product_id: item.product_id ?? item.id,
+        quantity: item.quantity,
+      })),
+      delivery_address: form.address,
+      customer: {
+        fullName: form.fullName,
+        email: form.email,
+        phone: form.phone,
+      },
+    }
+
+    const res = await apiFetch('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(orderPayload),
+    })
+
+    // Clear cart then redirect to Yoco
+    clearCart()
+    window.location.href = res.redirectUrl
+  } catch (err) {
+    console.error(err)
+    alert(err.message || 'Something went wrong placing your order.')
+  }
+}
 
   // Optional: kick back to cart if empty
   if (cartItems.length === 0) {
