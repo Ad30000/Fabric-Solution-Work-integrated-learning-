@@ -57,7 +57,7 @@ export default function CartPage() {
 
             return (
               <div
-                key={item.id}
+                key={item.product_id}
                 className="grid grid-cols-[100px_1fr_auto] gap-4 p-4 bg-white border border-gray-200 rounded-lg items-center"
               >
                 {/* Image */}
@@ -92,7 +92,7 @@ export default function CartPage() {
                     {/* Quantity Controls */}
                     <div className="flex items-center bg-gray-100 rounded-md">
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
                         disabled={item.quantity <= 1}
                         className="w-9 h-9 text-gray-700 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-l-md font-medium"
                         aria-label="Decrease quantity"
@@ -103,7 +103,7 @@ export default function CartPage() {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => updateQuantity(item.product_id, item.quantity + 1)}
                         className="w-9 h-9 text-gray-700 hover:bg-gray-200 rounded-r-md font-medium"
                         aria-label="Increase quantity"
                       >
@@ -113,7 +113,7 @@ export default function CartPage() {
 
                     {/* Remove button */}
                     <button
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(item.product_id)}
                       className="flex items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-700"
                     >
                       <Trash2 size={16} />

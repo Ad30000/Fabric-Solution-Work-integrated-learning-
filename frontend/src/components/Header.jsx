@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Menu,
   ShoppingCart,
@@ -6,9 +6,11 @@ import {
   X,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
 
 export default function Header() {
-  const [cartCount, setCartCount] = useState(0)
+  // ✅ Read live count from CartContext — updates instantly on any change
+  const { totalItems: cartCount } = useCart()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const navLinkClass = ({ isActive }) =>
@@ -17,38 +19,6 @@ export default function Header() {
         ? 'text-red-500'
         : 'text-white hover:text-red-500'
     }`
-
-  useEffect(() => {
-    function updateCartCount() {
-      try {
-        const cart = JSON.parse(
-          //MDN,(N/A)
-          localStorage.getItem('kzn_cart') || '[]'
-        )
-
-        const count = cart.reduce(
-          (total, item) =>
-            total + Number(item.quantity || 0),
-          0
-        )
-
-        setCartCount(count)
-      } catch {
-        setCartCount(0)
-      }
-    }
-
-    updateCartCount()
-
-    window.addEventListener('cartUpdated', updateCartCount)
-
-    return () => {
-      window.removeEventListener(
-        'cartUpdated',
-        updateCartCount
-      )
-    }
-  }, [])
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
@@ -78,7 +48,6 @@ export default function Header() {
               Quality Upholstery Supplies
             </div>
           </div>
-          
         </Link>
 
         {/* Desktop Navigation */}
@@ -137,30 +106,19 @@ export default function Header() {
                 : 'Open navigation menu'
             }
             aria-expanded={mobileMenuOpen}
-            onClick={() =>
-              setMobileMenuOpen((open) => !open)
-            }
+            onClick={() => setMobileMenuOpen((open) => !open)}
             className="rounded-md p-1 text-white transition-colors hover:text-red-500 lg:hidden"
           >
-            {mobileMenuOpen ? (
-              <X size={24} />
-            ) : (
-              <Menu size={24} />
-            )}
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-        </div>
-      
+      </div>
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <nav className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
           <div className="flex flex-col">
-            <NavLink
-              to="/"
-              className={navLinkClass}
-              onClick={closeMobileMenu}
-            >
+            <NavLink to="/" className={navLinkClass} onClick={closeMobileMenu}>
               Home
             </NavLink>
 
@@ -196,15 +154,8 @@ export default function Header() {
               Admin Login
             </NavLink>
           </div>
-       
         </nav>
       )}
     </header>
   )
 }
-
-// Title: Web Storage API
-// Author: MDN
-// Date: (N/A)
-// Version: 1
-// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
