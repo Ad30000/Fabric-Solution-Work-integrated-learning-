@@ -15,7 +15,6 @@ export const AdminAuthProvider = ({ children }) => {
 
   // On mount: check if the httpOnly cookie is still valid
   // Replace /api/admin/me with whatever endpoint returns the current admin user
-  useEffect(() => {
     const checkSession = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/admin/me`, {
@@ -37,6 +36,8 @@ export const AdminAuthProvider = ({ children }) => {
       }
     };
 
+
+  useEffect(() => {
     checkSession();
   }, []);
 

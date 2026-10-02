@@ -9,6 +9,7 @@ import AdminLogin from './pages/AdminLogin'
 import AdminDashboard from './pages/AdminDashboard'
 import AdminProducts from './pages/AdminProducts'
 import Checkout from './pages/Checkout'
+import AdminOrders from './pages/AdminOrders'
 import OrderConfirmation from './pages/OrderConfirmation'
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext'
@@ -45,6 +46,7 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/products" element={<AdminProducts />} />
+        <Route path="/admin/orders" element={<AdminOrders />} />
       </Routes>
       </AdminAuthProvider>
       </CartProvider>
