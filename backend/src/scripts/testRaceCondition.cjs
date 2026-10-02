@@ -5,7 +5,7 @@
 
 require('dotenv').config()
 const { Order, OrderItem, Product } = require('../models/index.cjs')
-const { decrementStockForOrder } = require('../services/stockServices.cjs')
+const { decrementStockForOrder } = require('../services/stockService.cjs')
 
 async function setup() {
   // Create two test orders for the same product
