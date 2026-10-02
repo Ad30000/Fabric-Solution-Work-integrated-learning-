@@ -1,16 +1,58 @@
+import { BrowserRouter, Route, Routes, Outlet } from 'react-router-dom'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import Home from './pages/Home'
+import Products from './pages/Products'
+import ProductDetail from './pages/ProductDetail'
+import Cart from './pages/CartPage'
+import AdminLogin from './pages/AdminLogin'
+import AdminDashboard from './pages/AdminDashboard'
+import AdminProducts from './pages/AdminProducts'
+import Checkout from './pages/Checkout'
+import AdminOrders from './pages/AdminOrders'
+import OrderConfirmation from './pages/OrderConfirmation'
+import { CartProvider } from './context/CartContext';
+import { AdminAuthProvider } from './context/AdminAuthContext'
 
-function App() {
+function CustomerLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <Home />
+        <Outlet />
       </main>
       <Footer />
     </div>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+        <CartProvider> 
+          <AdminAuthProvider>
+
+      <Routes>
+        <Route element={<CustomerLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/products/:id" element={<ProductDetail />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/checkout/success" element={<OrderConfirmation />} />
+
+        </Route>
+
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/products" element={<AdminProducts />} />
+        <Route path="/admin/orders" element={<AdminOrders />} />
+      </Routes>
+      </AdminAuthProvider>
+      </CartProvider>
+
+
+    </BrowserRouter>
   )
 }
 
