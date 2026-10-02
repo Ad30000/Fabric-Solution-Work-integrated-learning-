@@ -90,9 +90,18 @@ const login = async (req, res, next) => {
   }
 }
 
-module.exports = {
-  login,
+const logout = (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    path: '/',
+  })
+  return res.json({ message: 'Logged out' })
 }
+
+module.exports = { login, logout }
+
 
 // Title: Secure cookie configuration
 // Author: Mdn

@@ -82,10 +82,7 @@ const AdminLogin = () => {
           </button>
         </form>
 
-        {/* Demo Hint */}
-        <p className="mt-4 text-center text-sm text-gray-500">
-          Demo password: admin123
-        </p>
+      
       </div>
     </div>
   );
