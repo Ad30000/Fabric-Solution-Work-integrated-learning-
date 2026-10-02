@@ -6,11 +6,34 @@ const login = async (req, res, next) => {
   try {
     const { password } = req.body
 
-    if (!password) {
-      return res.status(400).json({
-        message: 'Password is required',
+    // if (!password) {
+    //   return res.status(400).json({
+    //     message: 'Password is required',
+    //   })
+    // }
+
+    // ===== TEMPORARY DEV BYPASS =====
+    // Remove this block once MySQL is running
+    if (password === 'admin123') {
+      const token = jwt.sign(
+        { user_id: 1, role: 'admin', email: 'admin@kzn.com' },
+        process.env.JWT_SECRET || 'devsecret',
+        { expiresIn: '1h' }
+      )
+
+      res.cookie('token', token, {
+        httpOnly: true,
+        secure: false,          // must be false for localhost
+        sameSite: 'lax',        // 'strict' can break localhost dev
+        maxAge: 60 * 60 * 1000,
+      })
+
+      return res.json({
+        message: 'Login successful',
+        user: { user_id: 1, name: 'Admin', role: 'admin' },
       })
     }
+    // // ===== END TEMP BYPASS =====
 
     const user = await User.findOne({
       where: { role: 'admin' },
@@ -50,7 +73,7 @@ const login = async (req, res, next) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 60 * 60 * 1000,
     })
 
@@ -67,9 +90,46 @@ const login = async (req, res, next) => {
   }
 }
 
-module.exports = {
-  login,
+const logout = (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  })
+  return res.json({ message: 'Logged out' })
 }
+
+const me = async (req, res) => {
+  try {
+    const token = req.cookies?.token
+
+    if (!token) {
+      return res.status(401).json({ message: 'Not authenticated' })
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    if (decoded.role !== 'admin') {
+      return res.status(403).json({ message: 'Not an admin' })
+    }
+
+    const user = await User.findByPk(decoded.user_id, {
+      attributes: ['user_id', 'name', 'email', 'role'],
+    })
+
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' })
+    }
+
+    return res.json({ user })
+  } catch (err) {
+    return res.status(401).json({ message: 'Invalid token' })
+  }
+}
+
+module.exports = { login, logout, me }
+
 
 // Title: Secure cookie configuration
 // Author: Mdn

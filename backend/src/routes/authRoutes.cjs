@@ -1,6 +1,6 @@
 const express = require('express')
 
-const { login } = require('../controllers/authController.cjs')
+const { login, logout, me } = require('../controllers/authController.cjs')
 const {
   adminLoginRateLimiter,
 } = require('../middleware/loginRateLimiter.cjs')
@@ -8,5 +8,8 @@ const {
 const router = express.Router()
 
 router.post('/login', adminLoginRateLimiter, login)
+router.post('/logout', logout)
+router.get('me', me )
+
 
 module.exports = router
