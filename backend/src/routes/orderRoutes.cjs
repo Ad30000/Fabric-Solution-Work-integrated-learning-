@@ -5,7 +5,7 @@ const { yocoWebhook } = require('../controllers/webhookController.cjs')
 const router = express.Router()
 
 // Regular JSON route
-router.post('/orders', express.json(), createOrder)
+router.post('/orders', createOrder)
 
 // Webhook: RAW body required for HMAC verification
 router.post(

@@ -1,6 +1,6 @@
 // src/pages/Checkout.jsx
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { apiFetch } from '../lib/api';
@@ -8,6 +8,10 @@ import { apiFetch } from '../lib/api';
 export default function Checkout() {
   const { cartItems, subtotal, totalItems, clearCart } = useCart();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // ✅ Read ?status=cancelled or ?status=failed from the URL
+  const status = searchParams.get('status');
 
   const [form, setForm] = useState({
     fullName: '',
@@ -20,60 +24,56 @@ export default function Checkout() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  try {
-    // ✅ Send ONLY product_id + quantity (no prices!)
-    const orderPayload = {
+    try {
+      const orderPayload = {
         items: cartItems.map((item) => ({
-        product_id: item.product_id ?? item.id,
-        quantity: item.quantity,
-      })),
-      delivery_address: form.address,
-      customer: {
-        fullName: form.fullName,
-        email: form.email,
-        phone: form.phone,
-      },
+          product_id: item.product_id ?? item.id,
+          quantity: item.quantity,
+        })),
+        delivery_address: form.address,
+        customer: {
+          fullName: form.fullName,
+          email: form.email,
+          phone: form.phone,
+        },
+      };
+
+      const res = await apiFetch('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify(orderPayload),
+      });
+
+      // clearCart();
+      window.location.href = res.redirectUrl;
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Something went wrong placing your order.');
     }
-
-    const res = await apiFetch('/api/orders', {
-      method: 'POST',
-      body: JSON.stringify(orderPayload),
-    })
-
-    // Clear cart then redirect to Yoco
-    clearCart()
-    window.location.href = res.redirectUrl
-  } catch (err) {
-    console.error(err)
-    alert(err.message || 'Something went wrong placing your order.')
-  }
-}
-
-  // Optional: kick back to cart if empty
-  if (cartItems.length === 0) {
-    return (
-      <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-3">Your cart is empty</h2>
-        <p className="text-gray-500 mb-6">Add items before checking out.</p>
-        <button
-          onClick={() => navigate('/products')}
-          className="bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-8 rounded-md"
-        >
-          Shop Now
-        </button>
-      </div>
-    );
-  }
+  };
 
   const inputClass =
     'w-full px-4 py-3 bg-gray-100 border border-transparent rounded-md text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white transition';
 
+
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
       <h1 className="text-4xl font-bold text-gray-900 mb-8">Checkout</h1>
+
+      {/* ✅ Status banners — appear above everything else when present */}
+      {status === 'cancelled' && (
+        <div className="mb-6 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-md p-4 text-sm">
+          Payment was cancelled. Your order is still pending.
+        </div>
+      )}
+      {status === 'failed' && (
+        <div className="mb-6 bg-red-50 border border-red-200 text-red-800 rounded-md p-4 text-sm">
+          Payment failed. Please try again or use a different payment method.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* LEFT COLUMN: FORM */}
@@ -165,7 +165,7 @@ export default function Checkout() {
             </p>
           </div>
 
-          {/* Pay Now button (outside form, submits via form="checkout-form") */}
+          {/* Pay Now button */}
           <button
             type="submit"
             form="checkout-form"
@@ -182,14 +182,13 @@ export default function Checkout() {
               Order Summary
             </h2>
 
-            {/* Cart items — dynamic */}
             <div className="space-y-4 pb-5 border-b border-gray-200">
               {cartItems.map((item) => {
                 const image = item.image_url || item.image;
                 const lineTotal = Number(item.price) * item.quantity;
 
                 return (
-                  <div key={item.id} className="flex items-center gap-3">
+                  <div key={item.id || item.product_id} className="flex items-center gap-3">
                     <img
                       src={image || 'https://via.placeholder.com/60'}
                       alt={item.name}
@@ -209,7 +208,6 @@ export default function Checkout() {
               })}
             </div>
 
-            {/* Totals */}
             <div className="space-y-3 py-5 border-b border-gray-200">
               <div className="flex justify-between text-sm text-gray-600">
                 <span>Subtotal</span>
