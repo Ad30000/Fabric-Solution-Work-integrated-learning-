@@ -94,13 +94,41 @@ const logout = (req, res) => {
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
+    sameSite: 'lax',
     path: '/',
   })
   return res.json({ message: 'Logged out' })
 }
 
-module.exports = { login, logout }
+const me = async (req, res) => {
+  try {
+    const token = req.cookies?.token
+
+    if (!token) {
+      return res.status(401).json({ message: 'Not authenticated' })
+    }
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    if (decoded.role !== 'admin') {
+      return res.status(403).json({ message: 'Not an admin' })
+    }
+
+    const user = await User.findByPk(decoded.user_id, {
+      attributes: ['user_id', 'name', 'email', 'role'],
+    })
+
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' })
+    }
+
+    return res.json({ user })
+  } catch (err) {
+    return res.status(401).json({ message: 'Invalid token' })
+  }
+}
+
+module.exports = { login, logout, me }
 
 
 // Title: Secure cookie configuration

@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useAdminAuth } from '../context/AdminAuthContext'
+
 
 export default function Header() {
   // ✅ Read live count from CartContext — updates instantly on any change
@@ -19,6 +21,9 @@ export default function Header() {
         ? 'text-red-500'
         : 'text-white hover:text-red-500'
     }`
+
+    const { isAuthenticated: isAdmin, logout } = useAdminAuth()
+
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)

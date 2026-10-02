@@ -10,8 +10,8 @@ import AdminDashboard from './pages/AdminDashboard'
 import AdminProducts from './pages/AdminProducts'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
-
 import { CartProvider } from './context/CartContext';
+import { AdminAuthProvider } from './context/AdminAuthContext'
 
 function CustomerLayout() {
   return (
@@ -29,6 +29,7 @@ function App() {
   return (
     <BrowserRouter>
         <CartProvider> 
+          <AdminAuthProvider>
 
       <Routes>
         <Route element={<CustomerLayout />}>
@@ -45,6 +46,7 @@ function App() {
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/products" element={<AdminProducts />} />
       </Routes>
+      </AdminAuthProvider>
       </CartProvider>
 
 
