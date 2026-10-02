@@ -4,6 +4,52 @@ const { Order, OrderItem, Product } = require('../models/index.cjs')
 const { canTransition, ALLOWED_TRANSITIONS } = require('../config/orderStatus')
 
 /**
+ * GET /api/admin/stats
+ * Returns live counts + total revenue
+ */
+const getStats = async (req, res, next) => {
+  try {
+    const [totalProducts, totalOrders, quoteRequests] = await Promise.all([
+      Product.count(),
+      Order.count(),
+      // If you have a Quote model, swap this out. For now, count 0.
+      Promise.resolve(0),
+    ])
+
+    // Revenue = sum of total_amount for orders that are Paid/Delivered/Collected
+    // Adjust the statuses you consider "revenue" to your business rules.
+    const revenueRow = await Order.findOne({
+      attributes: [
+        [
+          require('sequelize').fn(
+            'COALESCE',
+            require('sequelize').fn('SUM', require('sequelize').col('total_amount')),
+            0
+          ),
+          'revenue',
+        ],
+      ],
+      where: {
+        status: { [Op.in]: ['Paid', 'Shipped', 'Out for Delivery', 'Delivered', 'Collected'] },
+      },
+      raw: true,
+    })
+
+    const totalRevenue = Number(revenueRow?.revenue || 0)
+
+    res.json({
+      totalProducts,
+      totalOrders,
+      quoteRequests,
+      totalRevenue,
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+
+/**
  * GET /api/admin/orders
  * Query params:
  *   page, limit
@@ -12,7 +58,7 @@ const { canTransition, ALLOWED_TRANSITIONS } = require('../config/orderStatus')
  *   endDate        (YYYY-MM-DD)
  *   search         (matches customer name/email/phone or order id)
  */
-const listOrders = async (req, res, next) => {
+const listOrders = async (req, res, next) => {  
   try {
     const page = Math.max(1, parseInt(req.query.page) || 1)
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10))
@@ -160,4 +206,4 @@ const getOrder = async (req, res, next) => {
   }
 }
 
-module.exports = { listOrders, updateOrderStatus, getOrder }
+module.exports = { listOrders, updateOrderStatus, getOrder, getStats }

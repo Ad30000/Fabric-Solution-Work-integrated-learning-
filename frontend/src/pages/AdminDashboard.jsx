@@ -9,6 +9,50 @@ const AdminDashboard = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
+  // ✅ ADD: live stats state (replaces the hardcoded values in the cards)
+  const [stats, setStats] = useState({
+    totalProducts: 0,
+    totalOrders: 0,
+    quoteRequests: 0,
+    totalRevenue: 0,
+    pendingOrders: 0,
+  });
+  const [statsLoading, setStatsLoading] = useState(true);
+
+  // ✅ ADD: fetch stats once on mount
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch('/api/admin/stats', {
+          credentials: 'include',
+        });
+
+        if (res.status === 401) {
+          window.location.href = '/admin/login';
+          return;
+        }
+
+        if (!res.ok) throw new Error('Failed to load stats');
+
+        const data = await res.json();
+        setStats({
+          totalProducts: data.totalProducts ?? 0,
+          totalOrders: data.totalOrders ?? 0,
+          quoteRequests: data.quoteRequests ?? 0,
+          totalRevenue: Number(data.totalRevenue ?? 0),
+          pendingOrders: data.pendingOrders ?? 0,
+        });
+      } catch (err) {
+        console.error('Stats fetch failed:', err);
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+  // Existing orders fetch
   useEffect(() => {
     const fetchOrders = async () => {
       setLoading(true);
@@ -55,8 +99,14 @@ const AdminDashboard = () => {
   };
 
   const handleLogout = async () => {
-    // Optional: call a /api/admin/logout endpoint that clears the cookie
-    document.cookie = 'token=; Max-Age=0; path=/';
+    try {
+      await fetch('/api/admin/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (err) {
+      console.error('Logout failed', err);
+    }
     window.location.href = '/admin/login';
   };
 
@@ -105,22 +155,46 @@ const AdminDashboard = () => {
           <h1 className="mb-1 text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="mb-6 text-sm text-gray-500">Welcome to your admin dashboard</p>
 
-          {/* ===== Stat Cards ===== */}
+          {/* ===== Stat Cards — now live ===== */}
           <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Total Products" value="0" color="bg-blue-500" icon={BoxIcon} />
-            <StatCard label="Total Orders" value="0" color="bg-green-500" icon={CartIcon} />
-            <StatCard label="Quote Requests" value="0" color="bg-purple-500" icon={FileIcon} />
-            <StatCard label="Total Revenue" value="R0.00" color="bg-red-500" icon={DollarIcon} />
+            <StatCard
+              label="Total Products"
+              value={statsLoading ? '—' : stats.totalProducts}
+              color="bg-blue-500"
+              icon={BoxIcon}
+            />
+            <StatCard
+              label="Total Orders"
+              value={statsLoading ? '—' : stats.totalOrders}
+              color="bg-green-500"
+              icon={CartIcon}
+            />
+            <StatCard
+              label="Quote Requests"
+              value={statsLoading ? '—' : stats.quoteRequests}
+              color="bg-purple-500"
+              icon={FileIcon}
+            />
+            <StatCard
+              label="Total Revenue"
+              value={statsLoading ? '—' : `R${stats.totalRevenue.toFixed(2)}`}
+              color="bg-red-500"
+              icon={DollarIcon}
+            />
           </div>
 
-          {/* ===== Alerts ===== */}
+          {/* ===== Alerts — pending orders count is now live ===== */}
           <div className="mb-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
             <h3 className="mb-3 text-base font-semibold text-gray-900">Alerts &amp; Notifications</h3>
             <div className="flex items-center gap-3 rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
               <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
-              2 pending orders
+              {statsLoading
+                ? 'Loading alerts...'
+                : `${stats.pendingOrders} pending ${
+                    stats.pendingOrders === 1 ? 'order' : 'orders'
+                  }`}
             </div>
           </div>
 
@@ -132,9 +206,13 @@ const AdminDashboard = () => {
               className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
             >
               <option value="">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="shipped">Shipped</option>
-              <option value="delivered">Delivered</option>
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Collected">Collected</option>
+              <option value="Failed">Failed</option>
             </select>
 
             <input
@@ -162,29 +240,35 @@ const AdminDashboard = () => {
                 <p className="text-sm text-gray-500">Loading orders...</p>
               ) : orders.length > 0 ? (
                 <div className="space-y-4">
-                  {orders.map((order) => (
+                  {orders.slice(0, 5).map((order) => (
                     <div
-                      key={order.id}
+                      key={order.order_id}
                       className="flex items-start justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">ORD-{order.id}</p>
-                        <p className="text-xs text-gray-500">{order.customerName}</p>
+                        <p className="text-sm font-semibold text-gray-900">
+                          {order.order_number || `ORD-${order.order_id}`}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {order.customer_name || '—'}
+                        </p>
                       </div>
                       <div className="text-right">
                         <p className="text-sm font-semibold text-gray-900">
-                          R{Number(order.total).toFixed(2)}
+                          R{Number(order.total_amount).toFixed(2)}
                         </p>
                         <span
-                          className={`text-xs font-medium ${
-                            order.paymentStatus === 'shipped'
+                          className={`text-xs font-medium capitalize ${
+                            order.status === 'Shipped' || order.status === 'Pending'
                               ? 'text-yellow-600'
-                              : order.paymentStatus === 'pending'
-                              ? 'text-yellow-600'
+                              : order.status === 'Paid' ||
+                                order.status === 'Delivered' ||
+                                order.status === 'Collected'
+                              ? 'text-green-600'
                               : 'text-gray-500'
                           }`}
                         >
-                          {order.paymentStatus}
+                          {order.status}
                         </span>
                       </div>
                     </div>
@@ -235,7 +319,7 @@ const AdminDashboard = () => {
 export default AdminDashboard;
 
 /* ============================================================
-   Small helper components (keep at bottom of same file for now)
+   Helper components
    ============================================================ */
 
 const SidebarLink = ({ to, icon: Icon, label, active = false }) => (
@@ -264,7 +348,7 @@ const StatCard = ({ label, value, color, icon: Icon }) => (
   </div>
 );
 
-/* ===== Inline SVG icons (no extra deps) ===== */
+/* ===== Inline SVG icons ===== */
 const GridIcon = (props) => (
   <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
