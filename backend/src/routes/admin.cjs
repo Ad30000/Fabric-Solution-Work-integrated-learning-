@@ -307,10 +307,15 @@ router.get('/orders', async (_req, res, next) => {
         'total_amount',
         'customer_name',
         'customer_contact',
+        'delivery_address',
         'quote_id',
         'yoco_payment_id',
         'created_at',
       ],
+      include: [{
+        model: OrderItem,
+        include: [{ model: Product, attributes: ['product_id', 'name', 'image_url', 'price'] }],
+      }],
       order: [['created_at', 'DESC']],
     })
     return res.json({ orders })

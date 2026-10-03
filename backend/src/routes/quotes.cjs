@@ -24,6 +24,8 @@ function normaliseItems(items) {
 router.post('/', async (req, res, next) => {
   const name = String(req.body.name || '').trim()
   const contact = String(req.body.contact || '').trim()
+  const email = String(req.body.email || '').trim()
+  const phone = String(req.body.phone || '').trim()
   const message = String(req.body.message || '').trim()
   const submissionChannel =
     req.body.submission_channel === 'WhatsApp' ? 'WhatsApp' : 'Website'
@@ -60,6 +62,8 @@ router.post('/', async (req, res, next) => {
         user_id: null,
         name,
         contact,
+        email: email || null,
+        phone: phone || null,
         message: message || null,
         submission_channel: submissionChannel,
         status: 'New',

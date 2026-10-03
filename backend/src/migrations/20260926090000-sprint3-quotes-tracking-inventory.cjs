@@ -49,6 +49,14 @@ module.exports = {
       allowNull: false,
       defaultValue: 'Website',
     })
+    await queryInterface.addColumn('QuoteRequests', 'email', {
+      type: Sequelize.STRING(150),
+      allowNull: true,
+    })
+    await queryInterface.addColumn('QuoteRequests', 'phone', {
+      type: Sequelize.STRING(30),
+      allowNull: true,
+    })
     await queryInterface.addColumn('QuoteRequests', 'sent_at', {
       type: Sequelize.DATE,
       allowNull: true,
@@ -183,6 +191,8 @@ module.exports = {
     await queryInterface.dropTable('QuoteItems')
     await queryInterface.removeColumn('QuoteRequests', 'converted_order_id')
     await queryInterface.removeColumn('QuoteRequests', 'sent_at')
+    await queryInterface.removeColumn('QuoteRequests', 'phone')
+    await queryInterface.removeColumn('QuoteRequests', 'email')
     await queryInterface.removeColumn('QuoteRequests', 'submission_channel')
     await queryInterface.removeColumn('Orders', 'customer_contact')
     await queryInterface.removeColumn('Orders', 'customer_name')

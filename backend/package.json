@@ -13,7 +13,7 @@
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
     "db:seed": "sequelize-cli db:seed:all",
-    "test:sprint3": "node scripts/sprint3-smoke.cjs"
+    "test:features": "node scripts/feature-smoke.cjs"
   },
   "keywords": [],
   "author": "",

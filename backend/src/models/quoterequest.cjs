@@ -12,6 +12,8 @@ module.exports = (sequelize) => {
       user_id: { type: DataTypes.INTEGER, allowNull: true },
       name: { type: DataTypes.STRING(100), allowNull: false },
       contact: { type: DataTypes.STRING(150), allowNull: false },
+      email: { type: DataTypes.STRING(150), allowNull: true },
+      phone: { type: DataTypes.STRING(30), allowNull: true },
       message: { type: DataTypes.TEXT, allowNull: true },
       submission_channel: {
         type: DataTypes.ENUM('Website', 'WhatsApp'),
