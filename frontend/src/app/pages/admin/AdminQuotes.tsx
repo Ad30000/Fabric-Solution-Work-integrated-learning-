@@ -30,7 +30,10 @@ export const AdminQuotes: React.FC = () => {
     setLoading(true);
     try {
       const result = await api.adminQuotes();
-      setQuotes(result.quotes || []);
+      const sortedQuotes = [...(result.quotes || [])].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      setQuotes(sortedQuotes);
     } catch (error: any) {
       toast.error(error?.message || 'Unable to load quote requests');
     } finally {
