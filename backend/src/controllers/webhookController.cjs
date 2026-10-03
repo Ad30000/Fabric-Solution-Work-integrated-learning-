@@ -1,8 +1,48 @@
 const crypto = require('crypto')
-const { Order, OrderItem, Product } = require('../models/index.cjs')
+const {
+  Order,
+  OrderStatusHistory,
+  PaymentTransaction,
+} = require('../models/index.cjs')
 const { decrementStockForOrder } = require('../services/stockService.cjs')
 
 const YOCO_WEBHOOK_SECRET = process.env.YOCO_WEBHOOK_SECRET
+
+const PAYMENT_EVENT_STATUS = {
+  'payment.succeeded': 'Paid',
+  'payment.failed': 'Failed',
+  'payment.cancelled': 'Failed',
+}
+
+// Idempotent: Yoco retries webhooks, so only insert each payment id once.
+// Never lets a logging problem break the webhook response.
+async function recordPaymentTransaction(type, data, orderId) {
+  const status = PAYMENT_EVENT_STATUS[type]
+  if (!status || !data?.id) return
+  try {
+    const existing = await PaymentTransaction.findOne({
+      where: { yoco_payment_id: data.id },
+    })
+    if (existing) return
+    await PaymentTransaction.create({
+      yoco_payment_id: data.id,
+      order_id: orderId,
+      amount: (Number(data.amount || 0) / 100).toFixed(2), // Yoco sends cents
+      status,
+      gateway_created_at: data.createdDate || data.created_at || new Date(),
+    })
+  } catch (err) {
+    console.error('Could not record payment transaction', data?.id, err.message)
+  }
+}
+
+async function logStatus(orderId, status, note) {
+  try {
+    await OrderStatusHistory.create({ order_id: orderId, status, note })
+  } catch (err) {
+    console.error('Could not record order status history', orderId, err.message)
+  }
+}
 
 const yocoWebhook = async (req, res) => {
   try {
@@ -42,6 +82,10 @@ const yocoWebhook = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' })
     }
 
+    // Sprint 3: persist every Yoco payment event so the admin payment
+    // reconciliation screen compares real gateway data with order records.
+    await recordPaymentTransaction(type, data, order.order_id)
+
     // Idempotency guard — don't re-decrement on duplicate webhooks
     if (order.status === 'Paid') {
       return res.status(200).json({ message: 'Order already marked paid' })
@@ -58,6 +102,15 @@ const yocoWebhook = async (req, res) => {
             order.yoco_payment_id = data.id || order.yoco_payment_id
             await order.save({ transaction: t })
 
+            await OrderStatusHistory.create(
+              {
+                order_id: order.order_id,
+                status: 'Paid',
+                note: 'Payment confirmed by Yoco',
+              },
+              { transaction: t }
+            )
+
             // 2) Atomically decrement stock for every item
             await decrementStockForOrder(order.order_id, t)
           })
@@ -68,6 +121,7 @@ const yocoWebhook = async (req, res) => {
 
           // Roll back the order status to Failed so we don't leave it as Paid
           await order.update({ status: 'Failed' })
+          await logStatus(order.order_id, 'Failed', 'Stock unavailable after payment')
 
           return res.status(200).json({
             message: 'Order failed: stock unavailable',
@@ -80,6 +134,7 @@ const yocoWebhook = async (req, res) => {
       case 'payment.cancelled':
         order.status = 'Failed'
         await order.save()
+        await logStatus(order.order_id, 'Failed', `Yoco event: ${type}`)
         return res.status(200).json({ message: 'Order marked failed' })
 
       default:

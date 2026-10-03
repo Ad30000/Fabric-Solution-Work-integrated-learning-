@@ -1,6 +1,13 @@
 // src/controllers/adminOrderController.cjs
 const { Op } = require('sequelize')
-const { Order, OrderItem, Product } = require('../models/index.cjs')
+const {
+  sequelize,
+  Order,
+  OrderItem,
+  OrderStatusHistory,
+  Product,
+  QuoteRequest,
+} = require('../models/index.cjs')
 const { canTransition, ALLOWED_TRANSITIONS } = require('../config/orderStatus')
 
 /**
@@ -9,11 +16,11 @@ const { canTransition, ALLOWED_TRANSITIONS } = require('../config/orderStatus')
  */
 const getStats = async (req, res, next) => {
   try {
-    const [totalProducts, totalOrders, quoteRequests] = await Promise.all([
-      Product.count(),
+    const [totalProducts, totalOrders, quoteRequests, pendingOrders] = await Promise.all([
+      Product.count({ where: { is_active: true } }),
       Order.count(),
-      // If you have a Quote model, swap this out. For now, count 0.
-      Promise.resolve(0),
+      QuoteRequest.count(),
+      Order.count({ where: { status: 'Pending' } }),
     ])
 
     // Revenue = sum of total_amount for orders that are Paid/Delivered/Collected
@@ -41,6 +48,7 @@ const getStats = async (req, res, next) => {
       totalProducts,
       totalOrders,
       quoteRequests,
+      pendingOrders,
       totalRevenue,
     })
   } catch (error) {
@@ -86,7 +94,12 @@ const listOrders = async (req, res, next) => {
         { customer_name:  { [Op.like]: `%${search}%` } },
         { customer_email: { [Op.like]: `%${search}%` } },
         { customer_phone: { [Op.like]: `%${search}%` } },
+        { customer_contact: { [Op.like]: `%${search}%` } },
       ]
+      const numericId = Number(String(search).replace(/^#?ORD-?/i, ''))
+      if (Number.isInteger(numericId) && numericId > 0) {
+        where[Op.or].push({ order_id: numericId })
+      }
     }
 
     const { count, rows } = await Order.findAndCountAll({
@@ -116,6 +129,8 @@ const listOrders = async (req, res, next) => {
       customer_name: order.customer_name,
       customer_email: order.customer_email,
       customer_phone: order.customer_phone,
+      customer_contact: order.customer_contact,
+      quote_id: order.quote_id,
       total_amount: Number(order.total_amount),
       status: order.status,
       delivery_address: order.delivery_address,
@@ -147,20 +162,27 @@ const listOrders = async (req, res, next) => {
  * Body: { status: 'Shipped' }
  */
 const updateOrderStatus = async (req, res, next) => {
+  const { id } = req.params
+  const newStatus = String(req.body.status || '').trim()
+  const note = String(req.body.note || '').trim()
+
+  if (!newStatus) {
+    return res.status(400).json({ message: 'Status is required' })
+  }
+
+  const transaction = await sequelize.transaction()
   try {
-    const { id } = req.params
-    const { status: newStatus } = req.body
-
-    if (!newStatus) {
-      return res.status(400).json({ message: 'Status is required' })
-    }
-
-    const order = await Order.findByPk(id)
+    const order = await Order.findByPk(id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    })
     if (!order) {
+      await transaction.rollback()
       return res.status(404).json({ message: 'Order not found' })
     }
 
     if (!canTransition(order.status, newStatus)) {
+      await transaction.rollback()
       return res.status(400).json({
         message: `Cannot transition from "${order.status}" to "${newStatus}".`,
         allowedNext: ALLOWED_TRANSITIONS[order.status] || [],
@@ -168,7 +190,20 @@ const updateOrderStatus = async (req, res, next) => {
     }
 
     order.status = newStatus
-    await order.save()
+    await order.save({ transaction })
+
+    // Sprint 3: every change feeds the customer order-tracking timeline
+    await OrderStatusHistory.create(
+      {
+        order_id: order.order_id,
+        status: newStatus,
+        note: note || null,
+        changed_by_admin_id: req.user?.user_id || null,
+      },
+      { transaction }
+    )
+
+    await transaction.commit()
 
     res.json({
       message: 'Order status updated',
@@ -176,6 +211,7 @@ const updateOrderStatus = async (req, res, next) => {
       status: order.status,
     })
   } catch (error) {
+    await transaction.rollback()
     next(error)
   }
 }
