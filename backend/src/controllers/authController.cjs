@@ -6,17 +6,29 @@ const login = async (req, res, next) => {
   try {
     const { password } = req.body
 
-    // if (!password) {
-    //   return res.status(400).json({
-    //     message: 'Password is required',
-    //   })
-    // }
+    if (!password) {
+      return res.status(400).json({
+        message: 'Password is required',
+      })
+    }
 
     // ===== TEMPORARY DEV BYPASS =====
-    // Remove this block once MySQL is running
-    if (password === 'admin123') {
+    // Remove this block before production. Disabled when NODE_ENV=production.
+    // Sprint 3: the token now carries a REAL admin user_id when one exists in
+    // the database, because inventory adjustments and order status history
+    // store the admin's id as a foreign key.
+    if (password === 'admin123' && process.env.NODE_ENV !== 'production') {
+      const devAdmin = await User.findOne({
+        where: { role: 'admin' },
+        order: [['user_id', 'ASC']],
+      }).catch(() => null)
+
+      const devUser = devAdmin
+        ? { user_id: devAdmin.user_id, name: devAdmin.name, email: devAdmin.email }
+        : { user_id: 1, name: 'Admin', email: 'admin@kzn.com' }
+
       const token = jwt.sign(
-        { user_id: 1, role: 'admin', email: 'admin@kzn.com' },
+        { user_id: devUser.user_id, role: 'admin', email: devUser.email },
         process.env.JWT_SECRET || 'devsecret',
         { expiresIn: '1h' }
       )
@@ -30,7 +42,7 @@ const login = async (req, res, next) => {
 
       return res.json({
         message: 'Login successful',
-        user: { user_id: 1, name: 'Admin', role: 'admin' },
+        user: { user_id: devUser.user_id, name: devUser.name, role: 'admin' },
       })
     }
     // // ===== END TEMP BYPASS =====
