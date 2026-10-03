@@ -1,13 +1,12 @@
 // src/pages/Checkout.jsx
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { apiFetch } from '../lib/api';
 
 export default function Checkout() {
-  const { cartItems, subtotal, totalItems, clearCart } = useCart();
-  const navigate = useNavigate();
+  const { cartItems, subtotal } = useCart();
   const [searchParams] = useSearchParams();
 
   // ✅ Read ?status=cancelled or ?status=failed from the URL

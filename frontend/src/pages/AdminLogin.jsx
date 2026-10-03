@@ -29,7 +29,7 @@ const AdminLogin = () => {
       } else {
         setError(data.message || 'Invalid password');
       }
-    } catch (err) {
+    } catch {
       setError('Network error. Please try again.');
     }
   };

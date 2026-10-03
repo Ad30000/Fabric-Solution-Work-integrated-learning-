@@ -22,7 +22,8 @@ export default function Header() {
         : 'text-white hover:text-red-500'
     }`
 
-    const { isAuthenticated: isAdmin, logout } = useAdminAuth()
+  // eslint-disable-next-line no-unused-vars -- reserved for an admin menu
+  const { isAuthenticated: isAdmin, logout } = useAdminAuth()
 
 
   const closeMobileMenu = () => {
