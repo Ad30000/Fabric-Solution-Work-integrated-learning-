@@ -33,6 +33,7 @@ module.exports = (sequelize) => {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW,
       },
+      
     },
     {
       tableName: 'Orders',
