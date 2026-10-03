@@ -52,6 +52,15 @@ const AdminDashboard = () => {
     fetchStats();
   }, []);
 
+  // Sprint 3: recent quote requests panel
+  const [recentQuotes, setRecentQuotes] = useState([]);
+  useEffect(() => {
+    fetch('/api/admin/quotes', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : { quotes: [] }))
+      .then((data) => setRecentQuotes((data.quotes || []).slice(0, 5)))
+      .catch(() => setRecentQuotes([]));
+  }, []);
+
   // Existing orders fetch
   useEffect(() => {
     const fetchOrders = async () => {
@@ -126,6 +135,8 @@ const AdminDashboard = () => {
           <SidebarLink to="/admin/products" icon={BoxIcon} label="Products" />
           <SidebarLink to="/admin/orders" icon={CartIcon} label="Orders" />
           <SidebarLink to="/admin/quotes" icon={FileIcon} label="Quotes" />
+          <SidebarLink to="/admin/inventory" icon={BoxIcon} label="Inventory" />
+          <SidebarLink to="/admin/payments" icon={DollarIcon} label="Payments" />
         </nav>
       </aside>
 
@@ -210,6 +221,7 @@ const AdminDashboard = () => {
               <option value="Paid">Paid</option>
               <option value="Shipped">Shipped</option>
               <option value="Out for Delivery">Out for Delivery</option>
+              <option value="Ready">Ready</option>
               <option value="Delivered">Delivered</option>
               <option value="Collected">Collected</option>
               <option value="Failed">Failed</option>
@@ -282,9 +294,32 @@ const AdminDashboard = () => {
             {/* Recent Quotes */}
             <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
               <h3 className="mb-4 text-base font-semibold text-gray-900">Recent Quotes</h3>
-              <div className="flex h-32 items-center justify-center">
-                <p className="text-sm text-gray-500">No quote requests yet</p>
-              </div>
+              {recentQuotes.length === 0 ? (
+                <div className="flex h-32 items-center justify-center">
+                  <p className="text-sm text-gray-500">No quote requests yet</p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {recentQuotes.map((quote) => (
+                    <Link
+                      key={quote.quote_id}
+                      to="/admin/quotes"
+                      className="flex items-start justify-between border-b border-gray-100 pb-3 last:border-0 last:pb-0"
+                    >
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">Quote #{quote.quote_id}</p>
+                        <p className="text-xs text-gray-500">{quote.name}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-semibold text-gray-900">
+                          {quote.admin_price ? `R${Number(quote.admin_price).toFixed(2)}` : '—'}
+                        </p>
+                        <span className="text-xs font-medium text-purple-600">{quote.status}</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

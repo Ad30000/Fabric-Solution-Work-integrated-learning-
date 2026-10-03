@@ -156,7 +156,9 @@ export default function CartPage() {
                       className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-3 rounded-md transition">
                 Proceed to Checkout
               </button>
-              <button className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 rounded-md transition">
+              <button
+                onClick={() => navigate('/quote')}
+                className="w-full border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 rounded-md transition">
                 Request a Quote Instead
               </button>
               <Link

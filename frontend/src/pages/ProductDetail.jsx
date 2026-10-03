@@ -380,8 +380,10 @@ export default function ProductDetail() {
 </div>
 
 <div className="mt-3">
+  {/* Sprint 3: carry this product + chosen quantity into the quote form */}
   <Link
     to="/quote"
+    state={{ items: [{ ...product, quantity }] }}
     className="flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-5 py-3 font-medium transition-colors hover:bg-gray-50"
   >
     Request a Quote
