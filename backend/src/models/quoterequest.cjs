@@ -12,20 +12,12 @@ module.exports = (sequelize) => {
       user_id: { type: DataTypes.INTEGER, allowNull: true },
       name: { type: DataTypes.STRING(100), allowNull: false },
       contact: { type: DataTypes.STRING(150), allowNull: false },
-      email: { type: DataTypes.STRING(150), allowNull: true },
-      phone: { type: DataTypes.STRING(30), allowNull: true },
       message: { type: DataTypes.TEXT, allowNull: true },
-      submission_channel: {
-        type: DataTypes.ENUM('Website', 'WhatsApp'),
-        defaultValue: 'Website',
-      },
       status: {
         type: DataTypes.ENUM('New', 'Priced', 'Sent', 'Converted'),
         defaultValue: 'New',
       },
       admin_price: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
-      sent_at: { type: DataTypes.DATE, allowNull: true },
-      converted_order_id: { type: DataTypes.INTEGER, allowNull: true },
       created_at: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW,
@@ -39,11 +31,6 @@ module.exports = (sequelize) => {
 
   QuoteRequest.associate = (models) => {
     QuoteRequest.belongsTo(models.User, { foreignKey: 'user_id' })
-    QuoteRequest.hasMany(models.QuoteItem, { foreignKey: 'quote_id' })
-    QuoteRequest.belongsTo(models.Order, {
-      foreignKey: 'converted_order_id',
-      as: 'ConvertedOrder',
-    })
   }
 
   return QuoteRequest
