@@ -1,8 +1,4 @@
 const express = require('express')
-const productRoutes = require('./productRoutes.cjs')
-const authRoutes = require('./authRoutes.cjs')
-const orderRoutes = require('./orderRoutes.cjs')
-const adminRoutes = require('./adminRoutes.cjs')
 
 const authRoutes = require('./auth.cjs')
 const productRoutes = require('./products.cjs')

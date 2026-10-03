@@ -7,7 +7,6 @@ module.exports = (sequelize) => {
       user_id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        allowNull: true,
         autoIncrement: true,
       },
       name: { type: DataTypes.STRING(100), allowNull: false },
