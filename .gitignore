@@ -1,5 +1,16 @@
-.vs/
+# Dependencies / builds
 node_modules/
-.env
 dist/
+coverage/
 *.log
+.DS_Store
+.vs/
+
+# Environment files — NEVER commit these (they hold DB passwords, JWT and
+# Yoco/Cloudinary secrets). Commit the *.env.example templates instead.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
