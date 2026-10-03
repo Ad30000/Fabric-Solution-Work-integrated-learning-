@@ -23,7 +23,7 @@ Repo: https://github.com/Fabric-Solutions-WIL/KZN-Fastners-and-Fabrics
 
 ## Sprint 3 — quotes, order tracking, inventory & payments
 
-Merged on top of Sprints 0–2 (see `MERGE_NOTES.md` for exactly what changed).
+Merged on top of Sprints 0–2.
 
 | Area | Customer / admin page | API |
 | --- | --- | --- |
