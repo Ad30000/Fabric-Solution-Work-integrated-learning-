@@ -12,9 +12,6 @@ module.exports = (sequelize) => {
       name: { type: DataTypes.STRING(150), allowNull: false },
       description: { type: DataTypes.TEXT, allowNull: true },
       price: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-      sale_price: {type: DataTypes.DECIMAL(10, 2),allowNull: true,},
-      on_sale: {type: DataTypes.BOOLEAN,allowNull: false,defaultValue: false,},
-      featured: {type: DataTypes.BOOLEAN,allowNull: false,defaultValue: false,},
       category_id: { type: DataTypes.INTEGER, allowNull: true },
       material_type: { type: DataTypes.STRING(80), allowNull: true },
       stock_quantity: { type: DataTypes.INTEGER, defaultValue: 0 },
@@ -30,6 +27,8 @@ module.exports = (sequelize) => {
   Product.associate = (models) => {
     Product.belongsTo(models.Category, { foreignKey: 'category_id' })
     Product.hasMany(models.OrderItem, { foreignKey: 'product_id' })
+    Product.hasMany(models.QuoteItem, { foreignKey: 'product_id' })
+    Product.hasMany(models.InventoryAdjustment, { foreignKey: 'product_id' })
   }
 
   return Product

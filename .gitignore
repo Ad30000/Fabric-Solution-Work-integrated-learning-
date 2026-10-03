@@ -1,5 +1,10 @@
-.vs/
 node_modules/
-.env
 dist/
+.env
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+backend/node_modules/
+backend/.env
+backend/coverage/
 *.log
