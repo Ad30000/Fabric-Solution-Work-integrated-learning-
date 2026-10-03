@@ -27,7 +27,7 @@ export default function OrderConfirmation() {
         Thank you, payment received
       </h1>
       <p className="text-gray-500 mb-8 max-w-md">
-        Your order has been placed successfully. We'll send you an email
+        Your order has been placed successfully. We&apos;ll send you an email
         confirmation shortly.
       </p>
 
@@ -55,6 +55,14 @@ export default function OrderConfirmation() {
         >
           Continue Shopping
         </Link>
+        {orderId && (
+          <Link
+            to={`/track-order?order=${orderId}`}
+            className="border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-md transition"
+          >
+            Track Order
+          </Link>
+        )}
         <Link
           to="/"
           className="border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold py-3 px-6 rounded-md transition"

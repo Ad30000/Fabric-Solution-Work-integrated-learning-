@@ -21,6 +21,28 @@ Repo: https://github.com/Fabric-Solutions-WIL/KZN-Fastners-and-Fabrics
 - **`.github/PULL_REQUEST_TEMPLATE.md`** — checklist for the branching
   workflow described below.
 
+## Sprint 3 — quotes, order tracking, inventory & payments
+
+Merged on top of Sprints 0–2 (see `MERGE_NOTES.md` for exactly what changed).
+
+| Area | Customer / admin page | API |
+| --- | --- | --- |
+| Quote request (website or WhatsApp) | `/quote`, `/quote/success` | `POST /api/quotes` |
+| Order tracking (5-stage timeline) | `/track-order?order=12` | `GET /api/orders/:id/status` |
+| Admin quote dashboard | `/admin/quotes` | `GET /api/admin/quotes`, `PATCH …/:id/price`, `PATCH …/:id/sent`, `POST …/:id/convert` |
+| Admin inventory (audited) | `/admin/inventory` | `GET /api/admin/inventory`, `PATCH …/:productId`, `GET …/:productId/audit` |
+| Payment reconciliation | `/admin/payments` | `GET /api/admin/payments/reconciliation` |
+
+All `/api/admin/*` routes (except login/logout/me) require the admin cookie
+set by `POST /api/admin/login`. In development the password `admin123`
+works (disabled when `NODE_ENV=production`).
+
+Quick check after `npm run db:migrate && npm run db:seed` and `npm run dev`:
+
+```bash
+cd backend && npm run test:features   # end-to-end smoke test against the running API
+```
+
 ## Branching workflow
 
 - `main` — production-ready, deployable at all times.
@@ -44,6 +66,10 @@ git push -u origin feature/your-task-name
 ### 0. Database (MySQL 8, via Docker)
 
 ```bash
+# Option A: docker compose (MySQL on host port 3307 — matches backend/.env.example)
+docker compose up -d mysql
+
+# Option B: plain docker on 3306 (set DB_PORT=3306, DB_NAME=kzn_fasteners in backend/.env)
 docker run -d --name kzn-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=kzn_fasteners -p 3306:3306 mysql:8
 docker logs kzn-mysql --tail 20   # wait for "ready for connections"
 ```
@@ -58,8 +84,8 @@ of Docker, just make sure a `kzn_fasteners` database exists and update
 cd backend
 npm install
 cp .env.example .env      # then edit DB_PASSWORD etc. to match your DB
-npm run db:migrate        # create the 6 tables
-npm run db:seed           # seed the 4 product categories
+npm run db:migrate        # create/upgrade all tables (incl. Sprint 3)
+npm run db:seed           # categories + Sprint 3 demo data (safe to re-run)
 npm run dev                # http://localhost:4000 (nodemon)
 ```
 

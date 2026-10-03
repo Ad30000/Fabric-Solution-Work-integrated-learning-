@@ -7,8 +7,7 @@ const { Op } = require('sequelize')
  *
  * For each item:
  *   UPDATE Products
- *   SET stock_quantity = stock_quantity - :qty,
- *       is_active = CASE WHEN stock_quantity - :qty <= 0 THEN false ELSE is_active END
+ *   SET stock_quantity = stock_quantity - :qty
  *   WHERE product_id = :id AND stock_quantity >= :qty
  *
  * If any item cannot be decremented (0 rows affected), the whole
@@ -34,10 +33,11 @@ async function decrementStockForOrder(orderId, transaction) {
         stock_quantity: Product.sequelize.literal(
           `stock_quantity - ${Number(item.quantity)}`
         ),
-        // Mark inactive if stock hits 0. This uses the *new* value.
-        is_active: Product.sequelize.literal(
-          `CASE WHEN stock_quantity - ${Number(item.quantity)} <= 0 THEN false ELSE is_active END`
-        ),
+        // NOTE (Sprint 3 merge): we no longer set is_active=false at 0 stock.
+        // is_active is the soft-delete flag, so flipping it hid sold-out
+        // products permanently — even after an admin restocked them via the
+        // inventory screen. stock_quantity = 0 is the "unavailable" flag; the
+        // storefront already shows an "Out of Stock" badge and blocks Add to Cart.
       },
       {
         where: {

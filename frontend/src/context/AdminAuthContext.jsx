@@ -4,7 +4,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 const AdminAuthContext = createContext();
 
 // ⚠️ Change this to match your backend URL
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+// Same convention as src/api/products.js: VITE_API_URL already includes /api
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 
 export const AdminAuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -17,7 +18,7 @@ export const AdminAuthProvider = ({ children }) => {
   // Replace /api/admin/me with whatever endpoint returns the current admin user
     const checkSession = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/admin/me`, {
+        const res = await fetch(`${API_BASE_URL}/admin/me`, {
           method: 'GET',
           credentials: 'include', // Sends the httpOnly cookie
         });
@@ -38,6 +39,8 @@ export const AdminAuthProvider = ({ children }) => {
 
 
   useEffect(() => {
+    // Async session check — state is only set after the fetch resolves
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkSession();
   }, []);
 
@@ -46,7 +49,7 @@ export const AdminAuthProvider = ({ children }) => {
     setIsLockedOut(false);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
+      const res = await fetch(`${API_BASE_URL}/admin/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // CRITICAL: receives the httpOnly cookie
@@ -78,7 +81,7 @@ export const AdminAuthProvider = ({ children }) => {
       // Handle 400 — missing password
       setError(data.message || 'Password is required.');
       return false;
-    } catch (err) {
+    } catch {
       setError('Network error. Please check your connection.');
       return false;
     }
@@ -87,7 +90,7 @@ export const AdminAuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       // Optional: if you have a logout endpoint to clear the cookie
-      await fetch(`${API_BASE_URL}/api/admin/logout`, {
+      await fetch(`${API_BASE_URL}/admin/logout`, {
         method: 'POST',
         credentials: 'include',
       });

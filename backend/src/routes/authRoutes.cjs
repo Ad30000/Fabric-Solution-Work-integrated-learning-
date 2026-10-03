@@ -9,7 +9,7 @@ const router = express.Router()
 
 router.post('/login', adminLoginRateLimiter, login)
 router.post('/logout', logout)
-router.get('me', me )
+router.get('/me', me)
 
 
 module.exports = router

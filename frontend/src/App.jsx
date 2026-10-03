@@ -11,6 +11,12 @@ import AdminProducts from './pages/AdminProducts'
 import Checkout from './pages/Checkout'
 import AdminOrders from './pages/AdminOrders'
 import OrderConfirmation from './pages/OrderConfirmation'
+import QuoteRequest from './pages/QuoteRequest'
+import QuoteSuccess from './pages/QuoteSuccess'
+import OrderTracking from './pages/OrderTracking'
+import AdminQuotes from './pages/AdminQuotes'
+import AdminInventory from './pages/AdminInventory'
+import AdminPayments from './pages/AdminPayments'
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext'
 
@@ -40,6 +46,10 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/checkout/success" element={<OrderConfirmation />} />
+          {/* Sprint 3 */}
+          <Route path="/quote" element={<QuoteRequest />} />
+          <Route path="/quote/success" element={<QuoteSuccess />} />
+          <Route path="/track-order" element={<OrderTracking />} />
 
         </Route>
 
@@ -47,6 +57,10 @@ function App() {
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/products" element={<AdminProducts />} />
         <Route path="/admin/orders" element={<AdminOrders />} />
+        {/* Sprint 3 */}
+        <Route path="/admin/quotes" element={<AdminQuotes />} />
+        <Route path="/admin/inventory" element={<AdminInventory />} />
+        <Route path="/admin/payments" element={<AdminPayments />} />
       </Routes>
       </AdminAuthProvider>
       </CartProvider>

@@ -22,6 +22,7 @@ const AdminProducts = () => {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchProducts();
   }, []);
 
@@ -72,7 +73,7 @@ const AdminProducts = () => {
 
   const handleLogout = async () => {
   try {
-    await fetch('http://localhost:4000/api/admin/logout', {
+    await fetch('/api/admin/logout', {
       method: 'POST',
       credentials: 'include',
     })
@@ -97,6 +98,8 @@ const AdminProducts = () => {
           <SidebarLink to="/admin/products" icon={BoxIcon} label="Products" active />
           <SidebarLink to="/admin/orders" icon={CartIcon} label="Orders" />
           <SidebarLink to="/admin/quotes" icon={FileIcon} label="Quotes" />
+          <SidebarLink to="/admin/inventory" icon={BoxIcon} label="Inventory" />
+          <SidebarLink to="/admin/payments" icon={DollarIcon} label="Payments" />
         </nav>
       </aside>
 
@@ -141,7 +144,7 @@ const AdminProducts = () => {
             <p className="text-sm text-gray-500">Loading products...</p>
           ) : products.length === 0 ? (
             <div className="rounded-lg border border-dashed border-gray-300 bg-white p-12 text-center">
-              <p className="text-sm text-gray-500">No products yet. Click "Add Product" to create one.</p>
+              <p className="text-sm text-gray-500">No products yet. Click &quot;Add Product&quot; to create one.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -481,3 +484,9 @@ const FileIcon = (props) => (
     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
   </svg>
 );
+
+const DollarIcon = (props) => (
+  <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+  </svg>
+)

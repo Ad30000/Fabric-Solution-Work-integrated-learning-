@@ -1,6 +1,6 @@
 // src/pages/AdminOrders.jsx
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Eye } from 'lucide-react'
 
 const API_BASE_URL = ''
@@ -11,25 +11,27 @@ const DISPLAY_STATUSES = [
   'Paid',
   'Shipped',
   'Out for Delivery',
+  'Ready',
   'Delivered',
   'Collected',
   'Failed',
 ]
 
+// Must match backend/src/services/orderStatus.cjs (Sprint 3 tracking rules):
+// Pending → Paid → Shipped → Out for Delivery → Delivered
+//                          → Ready (collection) → Collected
 const ALLOWED_TRANSITIONS = {
   Pending: ['Paid', 'Failed'],
   Paid: ['Shipped'],
-  Shipped: ['Out for Delivery', 'Delivered', 'Collected'],
-  'Out for Delivery': ['Delivered', 'Collected'],
-  Ready: ['Collected', 'Delivered'],
+  Shipped: ['Out for Delivery', 'Ready'],
+  'Out for Delivery': ['Delivered'],
+  Ready: ['Collected'],
   Delivered: [],
   Collected: [],
   Failed: ['Pending'],
 }
 
 export default function AdminOrders() {
-  const navigate = useNavigate()
-
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -76,6 +78,7 @@ export default function AdminOrders() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchOrders()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, startDate, endDate, page])
@@ -158,6 +161,8 @@ export default function AdminOrders() {
           <SidebarLink to="/admin/products" icon={BoxIcon} label="Products" />
           <SidebarLink to="/admin/orders" icon={CartIcon} label="Orders" active />
           <SidebarLink to="/admin/quotes" icon={FileIcon} label="Quotes" />
+          <SidebarLink to="/admin/inventory" icon={BoxIcon} label="Inventory" />
+          <SidebarLink to="/admin/payments" icon={DollarIcon} label="Payments" />
         </nav>
       </aside>
 
@@ -303,9 +308,12 @@ function OrderCard({ order, onStatusChange }) {
             <h3 className="text-base font-bold text-gray-900">
               {order.order_number}
             </h3>
-            {order.status === 'Pending' && (
-              <span className="rounded-full bg-yellow-100 px-2.5 py-0.5 text-xs font-medium text-yellow-800">
-                pending
+            <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-700">
+              {order.status}
+            </span>
+            {order.quote_id && (
+              <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-medium text-purple-800">
+                From quote #{order.quote_id}
               </span>
             )}
           </div>
@@ -325,13 +333,13 @@ function OrderCard({ order, onStatusChange }) {
         <div>
           <p className="mb-1 text-xs font-medium text-gray-500">Email</p>
           <p className="text-sm text-gray-900 break-all">
-            {order.customer_email || '—'}
+            {order.customer_email || (String(order.customer_contact || '').includes('@') && order.customer_contact) || '—'}
           </p>
         </div>
         <div>
           <p className="mb-1 text-xs font-medium text-gray-500">Phone</p>
           <p className="text-sm text-gray-900">
-            {order.customer_phone || '—'}
+            {order.customer_phone || (!String(order.customer_contact || '').includes('@') && order.customer_contact) || '—'}
           </p>
         </div>
         <div className="text-right md:text-left">
@@ -347,16 +355,18 @@ function OrderCard({ order, onStatusChange }) {
         <span
           className={[
             'inline-block rounded px-2 py-0.5 text-xs font-medium',
-            order.status === 'Paid' ||
-            order.status === 'Delivered' ||
-            order.status === 'Collected'
+            ['Paid', 'Shipped', 'Out for Delivery', 'Ready', 'Delivered', 'Collected'].includes(order.status)
               ? 'bg-green-100 text-green-800'
               : order.status === 'Failed'
               ? 'bg-red-100 text-red-800'
               : 'bg-gray-100 text-gray-700',
           ].join(' ')}
         >
-          {order.status === 'Paid' ? 'Paid' : 'Pending Payment'}
+          {['Paid', 'Shipped', 'Out for Delivery', 'Ready', 'Delivered', 'Collected'].includes(order.status)
+            ? 'Paid'
+            : order.status === 'Failed'
+              ? 'Failed'
+              : 'Pending Payment'}
         </span>
       </div>
 
@@ -460,5 +470,11 @@ const CartIcon = (props) => (
 const FileIcon = (props) => (
   <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+  </svg>
+)
+
+const DollarIcon = (props) => (
+  <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
   </svg>
 )
