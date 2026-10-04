@@ -5,7 +5,11 @@ function notFound(req, res, next) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
-  const statusCode = res.statusCode >= 400 ? res.statusCode : 500
+  // err.status lets middleware flag client errors; multer upload errors
+  // (file too large, too many files) are also the client's fault.
+  let statusCode = res.statusCode >= 400 ? res.statusCode : 500
+  if (err.status >= 400 && err.status < 500) statusCode = err.status
+  if (err.name === 'MulterError') statusCode = 400
   const response = {
     message: statusCode >= 500 ? 'Internal server error' : err.message,
   }

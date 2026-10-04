@@ -14,7 +14,9 @@ const upload = multer({
       return cb(null, true)
     }
 
-    return cb(new Error('Only JPEG, PNG and WebP images are allowed'))
+    const error = new Error('Only JPEG, PNG and WebP images are allowed')
+    error.status = 400
+    return cb(error)
   },
 })
 

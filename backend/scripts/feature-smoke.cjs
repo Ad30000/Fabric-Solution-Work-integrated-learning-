@@ -25,7 +25,10 @@ async function run() {
   const loginResponse = await fetch(`${API}/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password: process.env.ADMIN_PASSWORD || 'admin123' }),
+    body: JSON.stringify({
+      email: process.env.ADMIN_EMAIL || 'admin.demo@kznfasteners.local',
+      password: process.env.ADMIN_PASSWORD || 'admin123',
+    }),
   })
   const login = await loginResponse.json().catch(() => ({}))
   if (!loginResponse.ok) throw new Error(`Admin login failed: ${login.message}`)
