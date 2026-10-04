@@ -13,7 +13,8 @@
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
     "db:seed": "sequelize-cli db:seed:all",
-    "test:features": "node scripts/feature-smoke.cjs"
+    "test:features": "node scripts/feature-smoke.cjs",
+    "admin:password": "node scripts/set-admin-password.cjs"
   },
   "keywords": [],
   "author": "",
