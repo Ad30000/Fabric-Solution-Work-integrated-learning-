@@ -34,6 +34,7 @@ async function fillForm(user, { email = 'thandi@example.com' } = {}) {
   if (email) await user.type(screen.getByLabelText(/email address/i), email)
   await user.type(screen.getByLabelText(/phone number/i), '0821234567')
   await user.type(screen.getByLabelText(/additional message/i), 'Bulk order for a workshop')
+  await user.click(screen.getByLabelText(/I agree to the/i)) // POPIA consent
 }
 
 describe('Sprint 3 quote request form', () => {
@@ -99,6 +100,19 @@ describe('Sprint 3 quote request form', () => {
     expect(api.createQuote).not.toHaveBeenCalled()
   })
 
+  test('requires POPIA consent before submitting', async () => {
+    const user = userEvent.setup()
+    renderQuote()
+
+    await user.type(screen.getByLabelText(/full name/i), 'Thandi Customer')
+    await user.type(screen.getByLabelText(/email address/i), 'thandi@example.com')
+    await user.type(screen.getByLabelText(/phone number/i), '0821234567')
+    await user.click(screen.getByRole('button', { name: /submit quote request/i }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/accept the terms/i)
+    expect(api.createQuote).not.toHaveBeenCalled()
+  })
+
   test('"Send via WhatsApp" logs the quote and opens a pre-filled wa.me deep link', async () => {
     const user = userEvent.setup()
     vi.mocked(api.createQuote).mockResolvedValue({ quote: { quote_id: 77 } })
@@ -117,7 +131,7 @@ describe('Sprint 3 quote request form', () => {
 
     const url = new URL(popup.location.href)
     expect(url.origin).toBe('https://wa.me')
-    expect(url.pathname).toBe('/27123456789')
+    expect(url.pathname).toBe('/27721367146')
     const text = url.searchParams.get('text')
     expect(text).toContain("I'd like to request a quote")
     expect(text).toContain('Customer: Thandi Customer')

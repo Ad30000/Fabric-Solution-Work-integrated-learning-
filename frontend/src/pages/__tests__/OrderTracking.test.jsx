@@ -39,7 +39,15 @@ function renderAt(url) {
   )
 }
 
-describe('Sprint 3 order tracking timeline', () => {
+async function search(user, { order = '12', email = 'customer@example.com' } = {}) {
+  const orderInput = screen.getByLabelText(/order number/i)
+  await user.clear(orderInput)
+  if (order) await user.type(orderInput, order)
+  if (email) await user.type(screen.getByLabelText(/email address/i), email)
+  await user.click(screen.getByRole('button', { name: /track order/i }))
+}
+
+describe('Order tracking (order number + email)', () => {
   beforeEach(() => {
     vi.mocked(api.trackOrder).mockReset()
   })
@@ -53,42 +61,56 @@ describe('Sprint 3 order tracking timeline', () => {
     ['Delivered', 4],
     ['Collected', 4],
   ])('highlights the correct stage for %s', async (status, stage) => {
+    const user = userEvent.setup()
     vi.mocked(api.trackOrder).mockResolvedValue(trackedOrder(status, stage))
-    renderAt('/track-order?order=12')
+    renderAt('/track-order')
+
+    await search(user)
 
     const current = await screen.findByTestId(`tracking-step-${stage}`)
     expect(current).toHaveAttribute('aria-current', 'step')
     expect(within(current).getByText('Current stage')).toBeInTheDocument()
-
-    // exactly one highlighted step
     for (let i = 0; i < 5; i += 1) {
       if (i !== stage) {
         expect(screen.getByTestId(`tracking-step-${i}`)).not.toHaveAttribute('aria-current')
       }
     }
-
-    expect(api.trackOrder).toHaveBeenCalledWith('12')
-    expect(screen.getByText(`${status} update`)).toBeInTheDocument() // history shown
+    expect(api.trackOrder).toHaveBeenCalledWith('12', 'customer@example.com')
+    expect(screen.getByText(`${status} update`)).toBeInTheDocument()
   })
 
-  test('searching by order number loads the order', async () => {
+  test('the order number in the link is pre-filled, but nothing loads without the email', async () => {
     const user = userEvent.setup()
     vi.mocked(api.trackOrder).mockResolvedValue(trackedOrder('Shipped', 2))
-    renderAt('/track-order')
+    renderAt('/track-order?order=12')
 
-    await user.type(screen.getByLabelText(/order number/i), 'ORD-00012')
-    await user.click(screen.getByRole('button', { name: /track/i }))
+    expect(screen.getByLabelText(/order number/i)).toHaveValue('12')
+    expect(api.trackOrder).not.toHaveBeenCalled()
 
+    await user.click(screen.getByRole('button', { name: /track order/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/email address/i)
+    expect(api.trackOrder).not.toHaveBeenCalled()
+
+    await user.type(screen.getByLabelText(/email address/i), 'customer@example.com')
+    await user.click(screen.getByRole('button', { name: /track order/i }))
     expect(await screen.findByText('Order ORD-00012')).toBeInTheDocument()
-    expect(api.trackOrder).toHaveBeenCalledWith('ORD-00012')
   })
 
-  test('shows a friendly message when the order does not exist', async () => {
+  test('shows the server message when the number and email do not match', async () => {
+    const user = userEvent.setup()
     vi.mocked(api.trackOrder).mockImplementation(() =>
-      Promise.reject(Object.assign(new Error('Order not found.'), { status: 404 }))
+      Promise.reject(
+        Object.assign(
+          new Error("We couldn't find an order with that order number and email address."),
+          { status: 404 }
+        )
+      )
     )
-    renderAt('/track-order?order=999')
+    renderAt('/track-order')
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/order not found/i)
+    await search(user, { email: 'wrong@example.com' })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't find an order/i)
+    expect(screen.queryByText('Tracking Customer')).not.toBeInTheDocument()
   })
 })

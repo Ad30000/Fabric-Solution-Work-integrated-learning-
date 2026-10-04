@@ -1,0 +1,11 @@
+# robots.txt - KZN Fasteners & Fabrics
+# Allow search engines to index the shop; keep private and transactional
+# pages out of search results.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /cart
+Disallow: /checkout
+Disallow: /api/
+
+Sitemap: https://kzn-fasteners.onrender.com/sitemap.xml

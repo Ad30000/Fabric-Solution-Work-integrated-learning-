@@ -52,8 +52,9 @@ export const api = {
   // Public
   createQuote: (payload) =>
     request('/quotes', { method: 'POST', body: json(payload) }),
-  trackOrder: (id) =>
-    request(`/orders/${encodeURIComponent(String(id).trim())}/status`),
+  // Order number + email (POST so the email never ends up in a URL)
+  trackOrder: (order, email) =>
+    request('/orders/track', { method: 'POST', body: json({ order, email }) }),
 
   // Admin — quotes
   adminQuotes: () => adminRequest('/admin/quotes'),

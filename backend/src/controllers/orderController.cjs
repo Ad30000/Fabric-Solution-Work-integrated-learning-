@@ -114,21 +114,44 @@ const createOrder = async (req, res, next) => {
   }
 }
 
+const TRACKING_NOT_FOUND =
+  "We couldn't find an order with that order number and email address."
+
+const normaliseEmail = (value) => String(value || '').trim().toLowerCase()
+
+// The customer proves the order is theirs by giving the email used at
+// checkout (or on the quote the order was created from).
+function orderBelongsTo(order, email) {
+  const candidates = [order.customer_email, order.customer_contact]
+    .map(normaliseEmail)
+    .filter((value) => value.includes('@'))
+  return candidates.includes(email)
+}
+
 /**
- * GET /api/orders/:id/status  (public — Sprint 3 order tracking)
- * Accepts a numeric id or an "ORD-00012" style order number.
+ * POST /api/orders/track  (public)
+ * Body: { order: "ORD-00012" | 12, email: "customer@example.com" }
+ *
+ * Replaces the old GET /api/orders/:id/status, which showed the customer's
+ * name and delivery address to anyone who guessed an order number.
+ * Wrong number and wrong email get the same 404, so the response never
+ * reveals whether an order number exists.
  */
-const getOrderStatus = async (req, res, next) => {
+const trackOrder = async (req, res, next) => {
   try {
-    const orderId = Number(String(req.params.id).replace(/^#?ORD-?/i, ''))
-    if (!Number.isInteger(orderId) || orderId <= 0) {
-      return res.status(404).json({ message: 'Order not found.' })
+    const orderId = Number(String(req.body?.order ?? '').trim().replace(/^#?ORD-?/i, ''))
+    const email = normaliseEmail(req.body?.email)
+
+    if (!Number.isInteger(orderId) || orderId <= 0 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        message: 'Please enter your order number and the email address used for the order.',
+      })
     }
 
     const order = await Order.findByPk(orderId, {
       attributes: [
-        'order_id', 'status', 'total_amount', 'customer_name', 'customer_contact',
-        'delivery_address', 'yoco_payment_id', 'created_at',
+        'order_id', 'status', 'total_amount', 'customer_name', 'customer_email',
+        'customer_contact', 'delivery_address', 'created_at',
       ],
       include: [
         {
@@ -148,7 +171,9 @@ const getOrderStatus = async (req, res, next) => {
       ],
     })
 
-    if (!order) return res.status(404).json({ message: 'Order not found.' })
+    if (!order || !orderBelongsTo(order, email)) {
+      return res.status(404).json({ message: TRACKING_NOT_FOUND })
+    }
 
     const history = order.OrderStatusHistories || []
     if (history.length === 0) {
@@ -167,9 +192,7 @@ const getOrderStatus = async (req, res, next) => {
       current_stage: trackingStage(order.status),
       total_amount: Number(order.total_amount),
       customer_name: order.customer_name,
-      customer_contact: order.customer_contact,
       delivery_address: order.delivery_address,
-      payment_reference: order.yoco_payment_id,
       created_at: order.created_at,
       history,
       items: (order.OrderItems || []).map((item) => ({
@@ -189,4 +212,4 @@ const getOrderStatus = async (req, res, next) => {
   }
 }
 
-module.exports = { createOrder, getOrderStatus }
+module.exports = { createOrder, trackOrder, TRACKING_NOT_FOUND }

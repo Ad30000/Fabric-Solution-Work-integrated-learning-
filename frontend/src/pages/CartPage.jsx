@@ -2,8 +2,10 @@ import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import usePageTitle from '../lib/usePageTitle'
 
 export default function CartPage() {
+  usePageTitle('Shopping Cart')
   const { cartItems, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } = useCart();
   const navigate = useNavigate();
   // ==================

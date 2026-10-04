@@ -44,7 +44,7 @@ export const AdminAuthProvider = ({ children }) => {
     checkSession();
   }, []);
 
-  const login = async (password) => {
+  const login = async (email, password) => {
     setError('');
     setIsLockedOut(false);
 
@@ -53,7 +53,7 @@ export const AdminAuthProvider = ({ children }) => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // CRITICAL: receives the httpOnly cookie
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json().catch(() => ({}));

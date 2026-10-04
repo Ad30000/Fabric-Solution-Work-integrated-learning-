@@ -4,8 +4,12 @@ import { useSearchParams } from 'react-router-dom';
 import { CreditCard } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { apiFetch } from '../lib/api';
+import ConsentCheckbox from '../components/ConsentCheckbox';
+import { trackEvent } from '../lib/analytics';
+import usePageTitle from '../lib/usePageTitle'
 
 export default function Checkout() {
+  usePageTitle('Checkout')
   const { cartItems, subtotal } = useCart();
   const [searchParams] = useSearchParams();
 
@@ -19,12 +23,16 @@ export default function Checkout() {
     address: '',
   });
 
+  // POPIA: personal information is only submitted with explicit consent
+  const [consent, setConsent] = useState(false);
+
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!consent) return; // the browser also blocks submit (required checkbox)
 
     try {
       const orderPayload = {
@@ -39,6 +47,16 @@ export default function Checkout() {
           phone: form.phone,
         },
       };
+
+      trackEvent('begin_checkout', {
+        currency: 'ZAR',
+        value: Number(subtotal.toFixed(2)),
+        items: cartItems.map((item) => ({
+          item_id: String(item.product_id),
+          item_name: item.name,
+          quantity: item.quantity,
+        })),
+      });
 
       const res = await apiFetch('/api/orders', {
         method: 'POST',
@@ -123,7 +141,7 @@ export default function Checkout() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
-                  placeholder="+27 12 345 6789"
+                  placeholder="+27 72 000 0000"
                   required
                   className={inputClass}
                 />
@@ -143,6 +161,13 @@ export default function Checkout() {
                   className={`${inputClass} resize-none`}
                 />
               </div>
+
+              <ConsentCheckbox
+                id="checkout-consent"
+                checked={consent}
+                onChange={setConsent}
+                required
+              />
             </form>
           </div>
 

@@ -11,6 +11,10 @@ async function start() {
     console.log('Database connection established.')
   } catch (err) {
     console.error('Unable to connect to the database:', err.message)
+
+    if (process.env.NODE_ENV === 'production') {
+      process.exit(1)
+    }
   }
 
   app.listen(PORT, () => {

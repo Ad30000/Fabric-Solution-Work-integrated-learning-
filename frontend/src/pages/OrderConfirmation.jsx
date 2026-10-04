@@ -3,9 +3,11 @@ import { useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import usePageTitle from '../lib/usePageTitle'
 
 
 export default function OrderConfirmation() {
+  usePageTitle('Order Confirmed')
   const [searchParams] = useSearchParams();
   const orderId = searchParams.get('order');
   const { clearCart } = useCart();
@@ -40,6 +42,11 @@ export default function OrderConfirmation() {
          <p className="text-2xl font-bold text-gray-900">#ORD-{String(orderId).padStart(5, '0')}</p>        
          </div>
       )}
+
+      <p className="text-sm text-gray-500 mb-4 max-w-md">
+        To track your order, use this order number together with the email
+        address you entered at checkout.
+      </p>
 
       {/* Info about payment processing */}
       <p className="text-sm text-gray-400 mb-8 max-w-md">

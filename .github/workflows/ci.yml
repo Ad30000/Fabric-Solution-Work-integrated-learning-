@@ -42,6 +42,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-test-secret-change-me
     steps:
       - uses: actions/checkout@v4
 
@@ -58,5 +61,27 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test
+      - name: Test (with coverage)
+        run: npm test -- --coverage
+
+  security:
+    name: Security — dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # --omit=dev: gate on what ships to production. The only high finding
+      # today is `braces` inside nodemon (a dev-only tool) with no fixed
+      # version, which would otherwise block every build.
+      - name: Audit backend production dependencies
+        working-directory: backend
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit frontend production dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high

@@ -4,60 +4,35 @@ const { User } = require('../models/index.cjs')
 
 const login = async (req, res, next) => {
   try {
-    const { password } = req.body
+    const { email, password } = req.body || {}
 
-    if (!password) {
+    if (
+      typeof email !== 'string' ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      typeof password !== 'string' ||
+      password.length < 8
+    ) {
       return res.status(400).json({
-        message: 'Password is required',
+        message: 'A valid email and password of at least 8 characters are required',
       })
     }
 
-    // ===== TEMPORARY DEV BYPASS =====
-    // Remove this block before production. Disabled when NODE_ENV=production.
-    // Sprint 3: the token now carries a REAL admin user_id when one exists in
-    // the database, because inventory adjustments and order status history
-    // store the admin's id as a foreign key.
-    if (password === 'admin123' && process.env.NODE_ENV !== 'production') {
-      const devAdmin = await User.findOne({
-        where: { role: 'admin' },
-        order: [['user_id', 'ASC']],
-      }).catch(() => null)
-
-      const devUser = devAdmin
-        ? { user_id: devAdmin.user_id, name: devAdmin.name, email: devAdmin.email }
-        : { user_id: 1, name: 'Admin', email: 'admin@kzn.com' }
-
-      const token = jwt.sign(
-        { user_id: devUser.user_id, role: 'admin', email: devUser.email },
-        process.env.JWT_SECRET || 'devsecret',
-        { expiresIn: '1h' }
-      )
-
-      res.cookie('token', token, {
-        httpOnly: true,
-        secure: false,          // must be false for localhost
-        sameSite: 'lax',        // 'strict' can break localhost dev
-        maxAge: 60 * 60 * 1000,
-      })
-
-      return res.json({
-        message: 'Login successful',
-        user: { user_id: devUser.user_id, name: devUser.name, role: 'admin' },
+    if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+        message: 'Authentication service is not configured',
       })
     }
-    // // ===== END TEMP BYPASS =====
 
     const user = await User.findOne({
-      where: { role: 'admin' },
+      where: { email: email.trim().toLowerCase(), role: 'admin' },
     })
 
     if (!user) {
       return res.status(401).json({
-        message: 'Invalid password',
+        message: 'Invalid email or password',
       })
     }
 
-    //Adam. E,(N/A)
     const passwordMatches = await bcrypt.compare(
       password,
       user.password_hash
@@ -65,7 +40,7 @@ const login = async (req, res, next) => {
 
     if (!passwordMatches) {
       return res.status(401).json({
-        message: 'Invalid password',
+        message: 'Invalid email or password',
       })
     }
 
@@ -81,11 +56,10 @@ const login = async (req, res, next) => {
       }
     )
 
-    //MDN,(N/A)
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: 'strict',
       maxAge: 60 * 60 * 1000,
     })
 
@@ -102,11 +76,13 @@ const login = async (req, res, next) => {
   }
 }
 
+// Sprint 4 removed these, but the admin UI still calls them:
+// POST /api/admin/logout (Logout buttons) and GET /api/admin/me (session check)
 const logout = (req, res) => {
   res.clearCookie('token', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: 'strict',
     path: '/',
   })
   return res.json({ message: 'Logged out' })
@@ -135,22 +111,13 @@ const me = async (req, res) => {
     }
 
     return res.json({ user })
-  } catch (err) {
+  } catch {
     return res.status(401).json({ message: 'Invalid token' })
   }
 }
 
-module.exports = { login, logout, me }
-
-
-// Title: Secure cookie configuration
-// Author: Mdn
-// Date: (N/A)
-// Version: 1
-// Availability: https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/Cookies 
-
-// Title: Hello-INSY7314
-// Author: Adam. E
-// Date: (N/A)
-// Version: 1
-// Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git
+module.exports = {
+  login,
+  logout,
+  me,
+}

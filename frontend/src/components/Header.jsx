@@ -32,6 +32,14 @@ export default function Header() {
 
   return (
     <header className="relative bg-black text-white">
+      {/* Sprint 4 accessibility: keyboard users can jump past the navigation */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-black"
+      >
+        Skip to main content
+      </a>
+
       <div className="mx-auto flex min-h-20 max-w-[1780px] items-center px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
@@ -57,7 +65,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="ml-auto hidden items-center gap-7 lg:flex">
+        <nav aria-label="Primary navigation" className="ml-auto hidden items-center gap-7 lg:flex">
           <NavLink to="/" className={navLinkClass}>
             Home
           </NavLink>
@@ -122,7 +130,7 @@ export default function Header() {
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <nav className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
+        <nav aria-label="Mobile navigation" className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
           <div className="flex flex-col">
             <NavLink to="/" className={navLinkClass} onClick={closeMobileMenu}>
               Home

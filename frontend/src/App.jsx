@@ -17,6 +17,12 @@ import OrderTracking from './pages/OrderTracking'
 import AdminQuotes from './pages/AdminQuotes'
 import AdminInventory from './pages/AdminInventory'
 import AdminPayments from './pages/AdminPayments'
+import Terms from './pages/Terms'
+import Privacy from './pages/Privacy'
+import NotFound from './pages/NotFound'
+import AnalyticsTracker from './components/AnalyticsTracker'
+import CookieConsent from './components/CookieConsent'
+import ScrollToTop from './components/ScrollToTop'
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext'
 
@@ -24,7 +30,8 @@ function CustomerLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1">
+      {/* Sprint 4: target of the "Skip to main content" link */}
+      <main id="main-content" className="flex-1">
         <Outlet />
       </main>
       <Footer />
@@ -37,6 +44,10 @@ function App() {
     <BrowserRouter>
         <CartProvider> 
           <AdminAuthProvider>
+      {/* Analytics only runs after cookie consent (POPIA) */}
+      <ScrollToTop />
+      <AnalyticsTracker />
+      <CookieConsent />
 
       <Routes>
         <Route element={<CustomerLayout />}>
@@ -50,6 +61,11 @@ function App() {
           <Route path="/quote" element={<QuoteRequest />} />
           <Route path="/quote/success" element={<QuoteSuccess />} />
           <Route path="/track-order" element={<OrderTracking />} />
+          {/* Legal pages */}
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          {/* Any other URL */}
+          <Route path="*" element={<NotFound />} />
 
         </Route>
 

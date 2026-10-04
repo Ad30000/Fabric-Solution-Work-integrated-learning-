@@ -7,6 +7,8 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { getProduct, getProducts } from '../api/products'
+import SlowLoadingNotice from '../components/SlowLoadingNotice'
+import usePageTitle from '../lib/usePageTitle'
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -18,6 +20,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
+  usePageTitle(product?.name || (loading ? 'Loading product' : 'Product'))
 
   useEffect(() => {
   async function loadProduct() {
@@ -59,6 +62,7 @@ export default function ProductDetail() {
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-12">
         <div className="mx-auto max-w-7xl">
+          <SlowLoadingNotice />
           <div className="h-6 w-20 animate-pulse rounded bg-gray-200" />
 
           <div className="mt-8 grid gap-8 md:grid-cols-2">
@@ -200,6 +204,7 @@ export default function ProductDetail() {
                   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect width="800" height="600" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="24" fill="%239ca3af" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
                 }
                 alt={product.name}
+                decoding="async"
                 className="aspect-[4/3] h-full w-full object-cover"
               />
             </div>
@@ -419,6 +424,8 @@ export default function ProductDetail() {
                   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="14" fill="%239ca3af" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
                 }
                 alt={relatedProduct.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>

@@ -1,8 +1,10 @@
 // src/pages/QuoteSuccess.jsx
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle } from 'lucide-react'
+import usePageTitle from '../lib/usePageTitle'
 
 export default function QuoteSuccess() {
+  usePageTitle('Quote Request Submitted')
   const [searchParams] = useSearchParams()
   const quoteId = searchParams.get('quoteId')
 
