@@ -12,8 +12,7 @@
     "test": "jest --runInBand",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:undo": "sequelize-cli db:migrate:undo",
-    "db:seed": "sequelize-cli db:seed:all",
-    "test:features": "node scripts/feature-smoke.cjs"
+    "db:seed": "sequelize-cli db:seed:all"
   },
   "keywords": [],
   "author": "",

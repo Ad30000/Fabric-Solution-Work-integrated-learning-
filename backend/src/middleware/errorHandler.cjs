@@ -5,11 +5,16 @@ function notFound(req, res, next) {
 
 // eslint-disable-next-line no-unused-vars
 function errorHandler(err, req, res, next) {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode
-  res.status(statusCode).json({
-    message: err.message,
-    stack: process.env.NODE_ENV === 'production' ? undefined : err.stack,
-  })
+  const statusCode = res.statusCode >= 400 ? res.statusCode : 500
+  const response = {
+    message: statusCode >= 500 ? 'Internal server error' : err.message,
+  }
+
+  if (process.env.NODE_ENV !== 'production' && statusCode >= 500) {
+    response.detail = err.message
+  }
+
+  res.status(statusCode).json(response)
 }
 
 module.exports = { notFound, errorHandler }

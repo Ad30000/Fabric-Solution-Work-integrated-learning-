@@ -1,20 +1,8 @@
 const jwt = require('jsonwebtoken')
 
-// Reads the JWT from the httpOnly `token` cookie (set by admin login) or,
-// as a fallback, from an `Authorization: Bearer <token>` header (handy for
-// Postman / scripts / tests).
-function extractToken(req) {
-  if (req.cookies?.token) return req.cookies.token
-
-  const [scheme, token] = String(req.headers.authorization || '').split(' ')
-  if (scheme === 'Bearer' && token) return token
-
-  return null
-}
-
 const authenticate = (req, res, next) => {
   try {
-    const token = extractToken(req)
+    const token = req.cookies.token
 
     if (!token) {
       return res.status(401).json({
@@ -24,11 +12,7 @@ const authenticate = (req, res, next) => {
     //Adam. E,(N/A)
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
-    req.user = {
-      ...decoded,
-      // Normalise: older tokens may carry the id in `sub`
-      user_id: Number(decoded.user_id ?? decoded.sub),
-    }
+    req.user = decoded
 
     next()
   } catch (error) {
@@ -40,7 +24,6 @@ const authenticate = (req, res, next) => {
 
 module.exports = {
   authenticate,
-  extractToken,
 }
 
 // Title: Hello-INSY7314

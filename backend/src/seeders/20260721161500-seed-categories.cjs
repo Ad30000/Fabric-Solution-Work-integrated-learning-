@@ -7,7 +7,7 @@ module.exports = {
       { name: 'Genuine Leather', slug: 'genuine-leather' },
       { name: 'Staples & Fasteners', slug: 'staples-fasteners' },
       { name: 'Upholstery Tools', slug: 'upholstery-tools' },
-    ], { ignoreDuplicates: true }) // safe to re-run db:seed
+    ])
   },
 
   async down(queryInterface) {
