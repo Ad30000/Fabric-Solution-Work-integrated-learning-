@@ -30,8 +30,6 @@ module.exports = (sequelize) => {
   Product.associate = (models) => {
     Product.belongsTo(models.Category, { foreignKey: 'category_id' })
     Product.hasMany(models.OrderItem, { foreignKey: 'product_id' })
-    Product.hasMany(models.QuoteItem, { foreignKey: 'product_id' })
-    Product.hasMany(models.InventoryAdjustment, { foreignKey: 'product_id' })
   }
 
   return Product

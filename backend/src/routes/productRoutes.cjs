@@ -3,6 +3,11 @@ const express = require('express')
 const upload = require('../middleware/upload.cjs')
 const { authenticate } = require('../middleware/auth.cjs')
 const { requireAdmin } = require('../middleware/role.cjs')
+const {
+  validateProductId,
+  validateProductQuery,
+  validateProductPayload,
+} = require('../middleware/validation.cjs')
 
 const {
   getProducts,
@@ -14,14 +19,15 @@ const {
 
 const router = express.Router()
 
-router.get('/', getProducts)
-router.get('/:id', getProductById)
+router.get('/', validateProductQuery, getProducts)
+router.get('/:id', validateProductId, getProductById)
 
 router.post(
   '/',
   authenticate,
   requireAdmin,
   upload.single('image'),
+  validateProductPayload,
   createProduct
 )
 
@@ -29,6 +35,8 @@ router.put(
   '/:id',
   authenticate,
   requireAdmin,
+  validateProductId,
+  validateProductPayload,
   updateProduct
 )
 
@@ -36,6 +44,7 @@ router.delete(
   '/:id',
   authenticate,
   requireAdmin,
+  validateProductId,
   deleteProduct
 )
 

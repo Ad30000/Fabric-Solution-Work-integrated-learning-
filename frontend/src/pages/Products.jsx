@@ -31,7 +31,6 @@ function normalizeCategory(category) {
     .replace(/[^a-z]/g, '')
 }
 
-// eslint-disable-next-line no-unused-vars -- kept for category URL aliases
 const CATEGORY_ALIASES = {
   fabrics: ['fabrics'],
   leather: ['genuineleather', 'leather'],
@@ -56,7 +55,6 @@ function ProductCard({
   const [addingToCart, setAddingToCart] = useState(false)
 
   const inStock = Number(product.stock_quantity) > 0
-  // eslint-disable-next-line no-unused-vars -- sale price display not wired yet
   const displayPrice = getDisplayPrice(product)
 
   const handleCardClick = () => {
@@ -148,6 +146,8 @@ function ProductCard({
               : product.image_url
           }
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgError(true)}
           className={[
             'h-full w-full object-cover transition-transform duration-300',
@@ -384,7 +384,6 @@ export default function Products() {
 
   /* Keep search input synchronized with URL */
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSearchInput(searchQuery)
   }, [searchQuery])
 

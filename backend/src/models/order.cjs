@@ -9,13 +9,7 @@ module.exports = (sequelize) => {
         primaryKey: true,
         autoIncrement: true,
       },
-      user_id: { type: DataTypes.INTEGER, allowNull: true },
-      // Sprint 3: guest/quote customer details stored on the order itself
-      quote_id: { type: DataTypes.INTEGER, allowNull: true },
-      customer_name: { type: DataTypes.STRING(100), allowNull: true },
-      customer_contact: { type: DataTypes.STRING(150), allowNull: true },
-      customer_email: { type: DataTypes.STRING(150), allowNull: true },
-      customer_phone: { type: DataTypes.STRING(30), allowNull: true },
+      user_id: { type: DataTypes.INTEGER, allowNull: false },
       status: {
         type: DataTypes.ENUM(
           'Pending',
@@ -30,8 +24,7 @@ module.exports = (sequelize) => {
         defaultValue: 'Pending',
       },
       total_amount: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-      // Nullable since Sprint 3 (orders converted from quotes may not have one yet)
-      delivery_address: { type: DataTypes.TEXT, allowNull: true },
+      delivery_address: { type: DataTypes.TEXT, allowNull: false },
       yoco_payment_id: { type: DataTypes.STRING(100), allowNull: true },
       created_at: {
         type: DataTypes.DATE,
@@ -47,9 +40,6 @@ module.exports = (sequelize) => {
   Order.associate = (models) => {
     Order.belongsTo(models.User, { foreignKey: 'user_id' })
     Order.hasMany(models.OrderItem, { foreignKey: 'order_id' })
-    Order.belongsTo(models.QuoteRequest, { foreignKey: 'quote_id', as: 'SourceQuote' })
-    Order.hasMany(models.OrderStatusHistory, { foreignKey: 'order_id' })
-    Order.hasMany(models.PaymentTransaction, { foreignKey: 'order_id' })
   }
 
   return Order
