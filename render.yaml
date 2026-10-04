@@ -2,6 +2,7 @@ services:
   - type: web
     name: kzn-fasteners-api
     runtime: node
+    plan: free # Blueprints default to a paid plan without this
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start

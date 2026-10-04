@@ -28,7 +28,7 @@ Merged on top of Sprints 0–2.
 | Area | Customer / admin page | API |
 | --- | --- | --- |
 | Quote request (website or WhatsApp) | `/quote`, `/quote/success` | `POST /api/quotes` |
-| Order tracking (5-stage timeline) | `/track-order?order=12` | `GET /api/orders/:id/status` |
+| Order tracking (5-stage timeline) | `/track-order` (order number + email) | `POST /api/orders/track` |
 | Admin quote dashboard | `/admin/quotes` | `GET /api/admin/quotes`, `PATCH …/:id/price`, `PATCH …/:id/sent`, `POST …/:id/convert` |
 | Admin inventory (audited) | `/admin/inventory` | `GET /api/admin/inventory`, `PATCH …/:productId`, `GET …/:productId/audit` |
 | Payment reconciliation | `/admin/payments` | `GET /api/admin/payments/reconciliation` |
@@ -184,21 +184,88 @@ cd ..
 k6 run qa/k6-products.js
 ```
 
-### Deployment notes (Render API + Vercel frontend)
+### Deployment (Render + Aiven)
 
-- **Same-origin API calls.** The admin login cookie is `httpOnly` and
-  `SameSite=Strict`, so the browser only sends it to the site that served
-  the page. `frontend/vercel.json` therefore proxies `/api/*` to the Render
-  service. Set `VITE_API_URL=/api` in the Vercel project settings, and check
-  the Render URL in `vercel.json` matches your service.
-- **Render environment.** Set `JWT_SECRET`, the `DB_*` values, `CORS_ORIGINS`
-  (your Vercel URL), `FRONTEND_URL` (used for Yoco redirects) and the Yoco /
-  Cloudinary keys in the Render dashboard (`sync: false` in `render.yaml`).
-- **Migrations.** Render installs production dependencies only, so run
-  `npm run db:migrate` (and `db:seed` once, if you want the demo admin) from
-  your laptop with `backend/.env` pointed at the production database.
-- **Demo admin.** Change the seeded `admin.demo@kznfasteners.local` password,
-  or create a real admin with `node src/scripts/createTestUsers.cjs`, before
-  go-live.
+Live site: https://kzn-fasteners.onrender.com
+API: https://kzn-fasteners-api.onrender.com
+
+| Part | Service | Settings |
+| --- | --- | --- |
+| API | Render **Web Service** (Free) | Root `backend`, build `npm ci`, start `npm start`, health check `/api/health` |
+| Website | Render **Static Site** | Root `frontend`, build `npm ci && npm run build`, publish `dist` |
+| Database | Aiven MySQL (Free) | SSL is enabled automatically when `NODE_ENV=production` |
+
+Vercel's free plan cannot deploy repositories owned by a private GitHub
+organization, so the website is a Render static site instead.
+
+**Static site Redirects/Rewrites** (order matters):
+
+| # | Source | Destination | Action |
+| --- | --- | --- | --- |
+| 1 | `/api/*` | `https://kzn-fasteners-api.onrender.com/api/*` | Rewrite |
+| 2 | `/sitemap.xml` | `https://kzn-fasteners-api.onrender.com/api/sitemap.xml` | Rewrite |
+| 3 | `/*` | `/index.html` | Rewrite |
+
+Rule 1 keeps API calls on the same site, so the `SameSite=Strict` admin
+cookie works. Rule 3 lets React handle page routes.
+
+**Environment variables**
+
+- API: `NODE_ENV=production`, `NODE_VERSION=20`, `JWT_SECRET`, `DB_HOST`,
+  `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `CORS_ORIGINS` and
+  `FRONTEND_URL` (both = the website URL), plus Yoco / Cloudinary keys.
+- Website: `VITE_API_URL=/api`, `NODE_VERSION=20`, and optionally
+  `VITE_GA_MEASUREMENT_ID` (see below). Vite reads these at build time, so
+  redeploy the static site after changing them.
+
+**Migrations** run from a laptop, because Render's free tier has no shell:
+set `NODE_ENV=production` and the Aiven `DB_*` values in the terminal, then
+`npm run db:migrate` (and `db:seed` once for demo data).
+
+**Admin accounts.** Set or create an admin login with a strong random
+password (printed once):
+
+```bash
+cd backend
+npm run admin:password -- admin.demo@kznfasteners.local
+```
+
+It uses `backend/.env`, or the `DB_*` / `NODE_ENV` values set in the terminal
+to target the live Aiven database. Change the seeded demo password before
+sharing the site.
+
+`frontend/vercel.json` is kept for anyone deploying to Vercel instead.
+
+### Legal pages, SEO and analytics
+
+- **Terms & Conditions** (`/terms`) and **Privacy Policy** (`/privacy`),
+  written for POPIA, ECTA and the CPA. Business details live in
+  `frontend/src/lib/siteConfig.js`. Have the business owner review both
+  pages before go-live.
+- **POPIA consent**: checkout and quote forms require the customer to accept
+  the Terms and Privacy Policy before submitting.
+- **robots.txt** (`frontend/public/robots.txt`): allows the shop, blocks
+  `/admin`, `/cart`, `/checkout` and `/api/`.
+- **sitemap.xml**: generated live by `GET /api/sitemap.xml` (all public pages
+  plus every active product), served at `/sitemap.xml` via rewrite rule 2.
+  Submit `https://kzn-fasteners.onrender.com/sitemap.xml` in Google Search
+  Console.
+- **Order tracking privacy**: customers enter their order number **and** the
+  email used for the order. A wrong number or email gets the same "not found"
+  message, and each order number allows 10 wrong attempts per 15 minutes.
+- **Login protection**: 5 failed admin logins lock that account (from that
+  IP) for 15 minutes. Limits are per account rather than per IP alone,
+  because Render's proxies can make many visitors share one IP.
+- **Page titles, 404 page and local SEO**: every page sets its own title,
+  unknown URLs show a "Page not found" page, and `index.html` includes
+  schema.org business details (address and phone) for local search.
+- **Cold starts**: the free API sleeps after 15 idle minutes and takes up to
+  a minute to wake; product pages wait up to 60 seconds and show a notice
+  after 5.
+- **Google Analytics 4**: set `VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX` on the
+  static site. GA only loads after a visitor clicks "Accept analytics" on the
+  cookie banner; admin pages are never tracked. Page views plus
+  `begin_checkout` and `generate_lead` (quote) events are recorded. With no ID
+  set, no banner is shown and nothing is tracked.
 
 Actual Lighthouse and k6 results must be recorded after running the tests against the deployed environment. The values in the Task 2 presentation are targets/predictions and should not be presented as measured results until verified.
