@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Menu,
   ShoppingCart,
@@ -6,9 +6,13 @@ import {
   X,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { useCart } from '../context/CartContext'
+import { useAdminAuth } from '../context/AdminAuthContext'
+
 
 export default function Header() {
-  const [cartCount, setCartCount] = useState(0)
+  // ✅ Read live count from CartContext — updates instantly on any change
+  const { totalItems: cartCount } = useCart()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const navLinkClass = ({ isActive }) =>
@@ -18,37 +22,9 @@ export default function Header() {
         : 'text-white hover:text-red-500'
     }`
 
-  useEffect(() => {
-    function updateCartCount() {
-      try {
-        const cart = JSON.parse(
-          //MDN,(N/A)
-          localStorage.getItem('kzn_cart') || '[]'
-        )
+  // eslint-disable-next-line no-unused-vars -- reserved for an admin menu
+  const { isAuthenticated: isAdmin, logout } = useAdminAuth()
 
-        const count = cart.reduce(
-          (total, item) =>
-            total + Number(item.quantity || 0),
-          0
-        )
-
-        setCartCount(count)
-      } catch {
-        setCartCount(0)
-      }
-    }
-
-    updateCartCount()
-
-    window.addEventListener('cartUpdated', updateCartCount)
-
-    return () => {
-      window.removeEventListener(
-        'cartUpdated',
-        updateCartCount
-      )
-    }
-  }, [])
 
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
@@ -56,10 +32,13 @@ export default function Header() {
 
   return (
     <header className="relative bg-black text-white">
+      {/* Sprint 4 accessibility: keyboard users can jump past the navigation */}
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-black"
-      >Skip to main content</a>
+      >
+        Skip to main content
+      </a>
 
       <div className="mx-auto flex min-h-20 max-w-[1780px] items-center px-4 sm:px-6 lg:px-8">
         {/* Brand */}
@@ -83,7 +62,6 @@ export default function Header() {
               Quality Upholstery Supplies
             </div>
           </div>
-          
         </Link>
 
         {/* Desktop Navigation */}
@@ -124,10 +102,10 @@ export default function Header() {
             )}
           </Link>
 
-          {/* Account */}
+          {/* Admin Login */}
           <Link
-            to="/profile"
-            aria-label="Account"
+            to="/admin/login"
+            aria-label="Admin Login"
             className="hidden text-white transition-colors hover:text-red-500 sm:block"
           >
             <UserRound size={21} strokeWidth={1.8} />
@@ -142,30 +120,19 @@ export default function Header() {
                 : 'Open navigation menu'
             }
             aria-expanded={mobileMenuOpen}
-            onClick={() =>
-              setMobileMenuOpen((open) => !open)
-            }
+            onClick={() => setMobileMenuOpen((open) => !open)}
             className="rounded-md p-1 text-white transition-colors hover:text-red-500 lg:hidden"
           >
-            {mobileMenuOpen ? (
-              <X size={24} />
-            ) : (
-              <Menu size={24} />
-            )}
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-        </div>
-      
+      </div>
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <nav aria-label="Mobile navigation" className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
           <div className="flex flex-col">
-            <NavLink
-              to="/"
-              className={navLinkClass}
-              onClick={closeMobileMenu}
-            >
+            <NavLink to="/" className={navLinkClass} onClick={closeMobileMenu}>
               Home
             </NavLink>
 
@@ -194,22 +161,15 @@ export default function Header() {
             </NavLink>
 
             <NavLink
-              to="/profile"
+              to="/admin/login"
               className={navLinkClass}
               onClick={closeMobileMenu}
             >
-              Account
+              Admin Login
             </NavLink>
           </div>
-       
         </nav>
       )}
     </header>
   )
 }
-
-// Title: Web Storage API
-// Author: MDN
-// Date: (N/A)
-// Version: 1
-// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API

@@ -200,8 +200,7 @@ export default function ProductDetail() {
                   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect width="800" height="600" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="24" fill="%239ca3af" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
                 }
                 alt={product.name}
-          loading="lazy"
-          decoding="async"
+                decoding="async"
                 className="aspect-[4/3] h-full w-full object-cover"
               />
             </div>
@@ -382,8 +381,10 @@ export default function ProductDetail() {
 </div>
 
 <div className="mt-3">
+  {/* Sprint 3: carry this product + chosen quantity into the quote form */}
   <Link
     to="/quote"
+    state={{ items: [{ ...product, quantity }] }}
     className="flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-5 py-3 font-medium transition-colors hover:bg-gray-50"
   >
     Request a Quote

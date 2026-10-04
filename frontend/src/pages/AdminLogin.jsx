@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const AdminLogin = () => {
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLockedOut, setIsLockedOut] = useState(false);
@@ -16,7 +17,8 @@ const AdminLogin = () => {
       const response = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        credentials: 'include',
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
       const data = await response.json();
@@ -27,7 +29,7 @@ const AdminLogin = () => {
         setIsLockedOut(true);
         setError('Too many failed attempts. Please try again later.');
       } else {
-        setError(data.message || 'Invalid password');
+        setError(data.message || 'Invalid email or password');
       }
     } catch {
       setError('Network error. Please try again.');
@@ -53,12 +55,30 @@ const AdminLogin = () => {
 
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="mb-2 block text-sm font-medium text-gray-700">Password</label>
+            <label htmlFor="admin-email" className="mb-2 block text-sm font-medium text-gray-700">Email</label>
             <input
+              id="admin-email"
+              type="email"
+              autoComplete="username"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="admin@example.com"
+              disabled={isLockedOut}
+              required
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 disabled:bg-gray-100"
+            />
+          </div>
+
+          <div className="mb-4">
+            <label htmlFor="admin-password" className="mb-2 block text-sm font-medium text-gray-700">Password</label>
+            <input
+              id="admin-password"
               type="password"
+              autoComplete="current-password"
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter admin password"
+              placeholder="At least 8 characters"
               disabled={isLockedOut}
               required
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 disabled:bg-gray-100"
@@ -67,7 +87,7 @@ const AdminLogin = () => {
 
           {/* Error Message */}
           {error && (
-            <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600 border border-red-100">
+            <div role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600 border border-red-100">
               {error}
             </div>
           )}
