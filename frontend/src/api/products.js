@@ -2,9 +2,14 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
 
+// Render's free plan puts the API to sleep after 15 idle minutes and it
+// takes up to ~50 seconds to wake, so a 10-second limit made the first
+// visitor's catalogue fail. Allow a full minute before giving up.
+const REQUEST_TIMEOUT_MS = 60000
+
 async function request(url, options = {}) {
   const controller = new AbortController()
-  const timeout = window.setTimeout(() => controller.abort(), 10000)
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
   try {
     const response = await fetch(url, {
@@ -20,7 +25,7 @@ async function request(url, options = {}) {
     return response.json()
   } catch (error) {
     if (error.name === 'AbortError') {
-      throw new Error('The request timed out. Please try again.')
+      throw new Error('The server is taking too long to respond. Please refresh the page to try again.')
     }
     throw error
   } finally {

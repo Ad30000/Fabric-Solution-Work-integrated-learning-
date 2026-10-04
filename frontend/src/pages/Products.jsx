@@ -8,6 +8,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { getProducts } from '../api/products'
+import SlowLoadingNotice from '../components/SlowLoadingNotice'
+import usePageTitle from '../lib/usePageTitle'
 
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='14' fill='%239ca3af' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E"
@@ -334,6 +336,7 @@ function ProductCardSkeleton() {
 }
 
 export default function Products() {
+  usePageTitle('Products')
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [products, setProducts] = useState([])
@@ -769,6 +772,7 @@ export default function Products() {
         )}
 
         {/* Loading */}
+        {loading && !error && <SlowLoadingNotice />}
         {loading && !error && (
           <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (

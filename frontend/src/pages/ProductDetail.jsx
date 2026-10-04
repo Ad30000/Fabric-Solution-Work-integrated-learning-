@@ -7,6 +7,8 @@ import {
   ShoppingCart,
 } from 'lucide-react'
 import { getProduct, getProducts } from '../api/products'
+import SlowLoadingNotice from '../components/SlowLoadingNotice'
+import usePageTitle from '../lib/usePageTitle'
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -18,6 +20,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
+  usePageTitle(product?.name || (loading ? 'Loading product' : 'Product'))
 
   useEffect(() => {
   async function loadProduct() {
@@ -59,6 +62,7 @@ export default function ProductDetail() {
     return (
       <div className="min-h-screen bg-gray-50 px-4 py-12">
         <div className="mx-auto max-w-7xl">
+          <SlowLoadingNotice />
           <div className="h-6 w-20 animate-pulse rounded bg-gray-200" />
 
           <div className="mt-8 grid gap-8 md:grid-cols-2">

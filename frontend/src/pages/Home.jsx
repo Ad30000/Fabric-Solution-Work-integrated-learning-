@@ -6,7 +6,10 @@ import {
   ShoppingCart,
   Sparkles,
 } from 'lucide-react'
+import { whatsappLink } from '../lib/siteConfig'
+import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import { getProducts } from '../api/products'
+import usePageTitle from '../lib/usePageTitle'
 
 const categoryCards = [
   {
@@ -228,6 +231,7 @@ function FeaturedProductCard({ product }) {
 }
 
 export default function Home() {
+  usePageTitle(null)
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -368,7 +372,10 @@ export default function Home() {
           <h2 className="mb-8 text-3xl">Featured Products</h2>
 
           {loading && (
-            <p className="text-gray-500">Loading products...</p>
+            <>
+              <SlowLoadingNotice />
+              <p className="text-gray-500">Loading products...</p>
+            </>
           )}
 
           {error && (
@@ -457,8 +464,9 @@ export default function Home() {
               className="rounded-md border border-white px-6 py-3 text-lg font-medium text-white transition-colors hover:bg-white hover:text-black"
               onClick={() => {
                 window.open(
-                  'https://wa.me/27123456789?text=Hello%2C%20I%20need%20assistance%20with%20upholstery%20supplies',
-                  '_blank'
+                  whatsappLink('Hello, I need assistance with upholstery supplies'),
+                  '_blank',
+                  'noopener,noreferrer'
                 )
               }}
             >
