@@ -21,28 +21,6 @@ Repo: https://github.com/Fabric-Solutions-WIL/KZN-Fastners-and-Fabrics
 - **`.github/PULL_REQUEST_TEMPLATE.md`** — checklist for the branching
   workflow described below.
 
-## Sprint 3 — quotes, order tracking, inventory & payments
-
-Merged on top of Sprints 0–2.
-
-| Area | Customer / admin page | API |
-| --- | --- | --- |
-| Quote request (website or WhatsApp) | `/quote`, `/quote/success` | `POST /api/quotes` |
-| Order tracking (5-stage timeline) | `/track-order?order=12` | `GET /api/orders/:id/status` |
-| Admin quote dashboard | `/admin/quotes` | `GET /api/admin/quotes`, `PATCH …/:id/price`, `PATCH …/:id/sent`, `POST …/:id/convert` |
-| Admin inventory (audited) | `/admin/inventory` | `GET /api/admin/inventory`, `PATCH …/:productId`, `GET …/:productId/audit` |
-| Payment reconciliation | `/admin/payments` | `GET /api/admin/payments/reconciliation` |
-
-All `/api/admin/*` routes (except login/logout/me) require the admin cookie
-set by `POST /api/admin/login`. In development the password `admin123`
-works (disabled when `NODE_ENV=production`).
-
-Quick check after `npm run db:migrate && npm run db:seed` and `npm run dev`:
-
-```bash
-cd backend && npm run test:features   # end-to-end smoke test against the running API
-```
-
 ## Branching workflow
 
 - `main` — production-ready, deployable at all times.
@@ -66,10 +44,6 @@ git push -u origin feature/your-task-name
 ### 0. Database (MySQL 8, via Docker)
 
 ```bash
-# Option A: docker compose (MySQL on host port 3307 — matches backend/.env.example)
-docker compose up -d mysql
-
-# Option B: plain docker on 3306 (set DB_PORT=3306, DB_NAME=kzn_fasteners in backend/.env)
 docker run -d --name kzn-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=kzn_fasteners -p 3306:3306 mysql:8
 docker logs kzn-mysql --tail 20   # wait for "ready for connections"
 ```
@@ -84,8 +58,8 @@ of Docker, just make sure a `kzn_fasteners` database exists and update
 cd backend
 npm install
 cp .env.example .env      # then edit DB_PASSWORD etc. to match your DB
-npm run db:migrate        # create/upgrade all tables (incl. Sprint 3)
-npm run db:seed           # categories + Sprint 3 demo data (safe to re-run)
+npm run db:migrate        # create the 6 tables
+npm run db:seed           # seed the 4 product categories
 npm run dev                # http://localhost:4000 (nodemon)
 ```
 
@@ -144,3 +118,41 @@ automatically since they live in `frontend/` and `backend/` respectively.
   command included `MYSQL_DATABASE=kzn_fasteners`.
 - **Port 4000 or 5173 already in use** — change `PORT` in `backend/.env`,
   or find and stop whatever's using the port.
+
+## Sprint 4 — QA, hardening and release
+
+Sprint 4 adds the release-quality controls for the existing storefront/API:
+
+- Security headers with Helmet and an explicit CORS allowlist.
+- Request-size limits and server-side product/query validation.
+- Restricted image uploads (JPEG/PNG/WebP, maximum 5 MB).
+- Safer production error responses.
+- Admin authentication input validation and JWT secret checks.
+- Backend security/validation regression tests.
+- GitHub Actions dependency-audit gates.
+- Render backend deployment configuration and Vercel SPA rewrite configuration.
+- A k6 load-test scenario for 500 concurrent catalogue users.
+- A QA/UAT checklist covering accessibility, browsers, responsive breakpoints and release evidence.
+
+### Sprint 4 commands
+
+```bash
+# backend
+cd backend
+npm ci
+npm run lint
+npm test -- --coverage
+npm audit --audit-level=high
+
+# frontend
+cd ../frontend
+npm ci
+npm run lint
+npm run build
+
+# load test (requires k6)
+cd ..
+k6 run qa/k6-products.js
+```
+
+Actual Lighthouse and k6 results must be recorded after running the tests against the deployed environment. The values in the Task 2 presentation are targets/predictions and should not be presented as measured results until verified.
