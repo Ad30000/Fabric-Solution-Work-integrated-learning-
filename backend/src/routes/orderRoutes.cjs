@@ -1,5 +1,6 @@
 const express = require('express')
-const { createOrder, getOrderStatus } = require('../controllers/orderController.cjs')
+const { createOrder, trackOrder } = require('../controllers/orderController.cjs')
+const { orderTrackingRateLimiter } = require('../middleware/loginRateLimiter.cjs')
 const { yocoWebhook } = require('../controllers/webhookController.cjs')
 
 const router = express.Router()
@@ -7,8 +8,9 @@ const router = express.Router()
 // Regular JSON route
 router.post('/orders', createOrder)
 
-// Sprint 3: public order tracking
-router.get('/orders/:id/status', getOrderStatus)
+// Public order tracking - order number + the customer's email (POST so the
+// email never appears in URLs, browser history or server logs)
+router.post('/orders/track', orderTrackingRateLimiter, trackOrder)
 
 // Webhook: RAW body required for HMAC verification
 router.post(

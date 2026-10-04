@@ -1,10 +1,11 @@
 // src/pages/OrderTracking.jsx
 // Sprint 3 — customer order tracking timeline
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle, Clock, Home, Package, Search, Truck } from 'lucide-react'
 import { api } from '../api/client'
 import { WHATSAPP_NUMBER } from '../lib/quoteLinks'
+import usePageTitle from '../lib/usePageTitle'
 
 const TRACKING_STEPS = [
   { label: 'Pending', icon: Clock, color: 'bg-yellow-500' },
@@ -17,77 +18,97 @@ const TRACKING_STEPS = [
 const formatOrderNumber = (id) => `ORD-${String(id).padStart(5, '0')}`
 
 export default function OrderTracking() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const urlOrderId = searchParams.get('order') || ''
+  usePageTitle('Track Your Order')
+  const [searchParams] = useSearchParams()
 
-  const [orderInput, setOrderInput] = useState(urlOrderId)
+  // ?order=12 (from the order confirmation page) pre-fills the order number,
+  // but nothing is shown until the customer also enters their email
+  const [form, setForm] = useState({
+    order: searchParams.get('order') || '',
+    email: '',
+  })
   const [order, setOrder] = useState(null)
-  const [loading, setLoading] = useState(Boolean(urlOrderId))
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // State is only set inside promise callbacks so this is safe to call from an effect
-  const lookup = (id) =>
-    api
-      .trackOrder(id)
-      .then((result) => {
-        setOrder(result)
-        setError('')
-      })
-      .catch((err) => {
-        setOrder(null)
-        setError(
-          err.status === 404
-            ? 'Order not found. Please check your order number and try again.'
-            : err.message
-        )
-      })
-      .finally(() => setLoading(false))
+  const handleChange = (e) =>
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
 
-  // ?order=12 (e.g. from the order confirmation page) loads automatically
-  useEffect(() => {
-    if (urlOrderId) lookup(urlOrderId)
-  }, [urlOrderId])
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    const id = orderInput.trim()
-    if (!id) return
+    const orderNumber = form.order.trim()
+    const email = form.email.trim()
+    if (!orderNumber || !email) {
+      setError('Please enter your order number and the email address used for the order.')
+      return
+    }
+
     setLoading(true)
-    if (id === urlOrderId) {
-      lookup(id)
-    } else {
-      setSearchParams({ order: id })
+    setError('')
+    try {
+      setOrder(await api.trackOrder(orderNumber, email))
+    } catch (err) {
+      setOrder(null)
+      setError(err.message || 'Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
     }
   }
 
   const stage = Number(order?.current_stage || 0)
   const isPaid = stage >= 1
 
+  const inputClass =
+    'w-full rounded-md border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500'
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <h1 className="mb-8 text-4xl font-bold text-gray-900">Track Your Order</h1>
 
-      <form onSubmit={handleSubmit} className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
-        <label htmlFor="orderId" className="mb-1.5 block text-sm font-medium text-gray-700">
-          Order Number
-        </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            id="orderId"
-            value={orderInput}
-            onChange={(e) => setOrderInput(e.target.value)}
-            placeholder="e.g. ORD-00012 or 12"
-            className="flex-1 rounded-md border border-transparent bg-gray-100 px-4 py-3 text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500"
-          />
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-md bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-          >
-            <Search className="h-4 w-4" />
-            {loading ? 'Searching...' : 'Track'}
-          </button>
+      <form onSubmit={handleSubmit} noValidate className="mb-8 rounded-lg border border-gray-200 bg-white p-6">
+        <p className="mb-5 text-sm text-gray-600">
+          Enter your order number and the email address you used at checkout
+          (or on your quote). We ask for both to keep your details private.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="orderId" className="mb-1.5 block text-sm font-medium text-gray-700">
+              Order Number
+            </label>
+            <input
+              id="orderId"
+              name="order"
+              value={form.order}
+              onChange={handleChange}
+              placeholder="e.g. ORD-00012 or 12"
+              autoComplete="off"
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="orderEmail" className="mb-1.5 block text-sm font-medium text-gray-700">
+              Email Address
+            </label>
+            <input
+              id="orderEmail"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              autoComplete="email"
+              className={inputClass}
+            />
+          </div>
         </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-red-600 px-6 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60 sm:w-auto"
+        >
+          <Search className="h-4 w-4" />
+          {loading ? 'Searching...' : 'Track Order'}
+        </button>
       </form>
 
       {error && (

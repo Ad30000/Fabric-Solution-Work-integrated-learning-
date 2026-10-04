@@ -81,7 +81,10 @@ async function run() {
   const orderId = converted.order.order_id
   console.log('✓ Quote converted to order:', orderId)
 
-  const tracking = await request(`/orders/${orderId}/status`)
+  const tracking = await request('/orders/track', {
+    method: 'POST',
+    body: JSON.stringify({ order: orderId, email: 'smoke.test@example.com' }),
+  })
   if (tracking.status !== 'Pending') throw new Error(`Expected Pending, received ${tracking.status}`)
   console.log('✓ Order tracking:', tracking.status)
 

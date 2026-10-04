@@ -29,9 +29,9 @@ describe('Release regression: every sprint is still wired up', () => {
     const quote = await request(app).post('/api/quotes').send({})
     expect(quote.statusCode).toBe(400)
 
-    const tracking = await request(app).get('/api/orders/not-a-number/status')
-    expect(tracking.statusCode).toBe(404)
-    expect(tracking.body.message).toBe('Order not found.')
+    // Tracking needs order number + email; a bad request fails validation
+    const tracking = await request(app).post('/api/orders/track').send({ order: 'x' })
+    expect(tracking.statusCode).toBe(400)
   })
 
   test('Yoco webhook receives the raw body and rejects unsigned calls', async () => {
