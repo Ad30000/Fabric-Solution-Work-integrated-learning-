@@ -6,8 +6,12 @@ import { MessageSquare, Send } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { api } from '../api/client'
 import { buildWhatsAppQuoteLink } from '../lib/quoteLinks'
+import ConsentCheckbox from '../components/ConsentCheckbox'
+import { trackEvent } from '../lib/analytics'
+import usePageTitle from '../lib/usePageTitle'
 
 export default function QuoteRequest() {
+  usePageTitle('Request a Quote')
   const { cartItems, clearCart } = useCart()
   const navigate = useNavigate()
   const location = useLocation()
@@ -36,6 +40,7 @@ export default function QuoteRequest() {
   })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [consent, setConsent] = useState(false)
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -51,6 +56,10 @@ export default function QuoteRequest() {
     }
     if (items.length === 0) {
       setError('Please add at least one product to your quote.')
+      return false
+    }
+    if (!consent) {
+      setError('Please accept the Terms & Conditions and Privacy Policy to continue.')
       return false
     }
     setError('')
@@ -79,6 +88,7 @@ export default function QuoteRequest() {
     setSubmitting(true)
     try {
       const result = await api.createQuote(payload('Website'))
+      trackEvent('generate_lead', { method: 'website_quote' })
       finish()
       navigate(`/quote/success?quoteId=${result.quote.quote_id}`)
     } catch (err) {
@@ -98,6 +108,7 @@ export default function QuoteRequest() {
     let quoteId = null
     try {
       const result = await api.createQuote(payload('WhatsApp'))
+      trackEvent('generate_lead', { method: 'whatsapp_quote' })
       quoteId = result.quote.quote_id
     } catch (err) {
       // Still let the customer reach us on WhatsApp even if logging failed
@@ -145,7 +156,7 @@ export default function QuoteRequest() {
                 <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-gray-700">
                   Phone Number <span className="text-red-500">*</span>
                 </label>
-                <input id="phone" name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="+27 12 345 6789" className={inputClass} />
+                <input id="phone" name="phone" type="tel" value={form.phone} onChange={handleChange} placeholder="+27 72 000 0000" className={inputClass} />
               </div>
               <div>
                 <label htmlFor="message" className="mb-1.5 block text-sm font-medium text-gray-700">
@@ -154,6 +165,10 @@ export default function QuoteRequest() {
                 <textarea id="message" name="message" rows={4} value={form.message} onChange={handleChange} placeholder="Any special requirements or questions..." className={`${inputClass} resize-none`} />
               </div>
             </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-white p-6">
+            <ConsentCheckbox id="quote-consent" checked={consent} onChange={setConsent} />
           </div>
 
           {error && (

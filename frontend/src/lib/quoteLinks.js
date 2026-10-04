@@ -1,7 +1,8 @@
 // src/lib/quoteLinks.js
 // Shared helpers for WhatsApp/email quote messages (Sprint 3)
-export const WHATSAPP_NUMBER =
-  import.meta.env.VITE_WHATSAPP_NUMBER || '27123456789'
+import { BUSINESS } from './siteConfig'
+
+export const WHATSAPP_NUMBER = BUSINESS.whatsappNumber
 
 // Customer → business: pre-filled WhatsApp quote request
 export function buildWhatsAppQuoteLink({ form, items, quoteId }) {
