@@ -7,6 +7,11 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:4000',
+      // Same as the production rewrite rule: /sitemap.xml -> API sitemap
+      '/sitemap.xml': {
+        target: 'http://localhost:4000',
+        rewrite: () => '/api/sitemap.xml',
+      },
     },
   },
   // Vitest (Sprint 3 frontend unit tests) — `npm test`

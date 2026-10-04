@@ -4,12 +4,16 @@ const authRoutes = require('./authRoutes.cjs')
 const orderRoutes = require('./orderRoutes.cjs')
 const adminRoutes = require('./adminRoutes.cjs')
 const quoteRoutes = require('./quoteRoutes.cjs')
+const { getSitemap } = require('../controllers/seoController.cjs')
 
 const router = express.Router()
 
 router.get('/health', (req, res) => {
   res.json({ status: 'ok', service: 'kzn-fasteners-api' })
 })
+
+// SEO: served at /sitemap.xml on the website via a rewrite rule
+router.get('/sitemap.xml', getSitemap)
 
 router.use('/products', productRoutes)
 router.use('/auth', authRoutes)
