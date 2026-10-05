@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAdminAuth } from '../context/AdminAuthContext'
+import { LOGO } from '../lib/siteConfig'
 
 const ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutGrid },
@@ -37,9 +38,7 @@ const linkClass = ({ isActive }) =>
 function Brand() {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
-        KZN
-      </div>
+      <img src={LOGO.src} alt="" width="206" height="184" className="h-10 w-auto rounded-md" />
       <span className="text-lg font-bold text-gray-900">KZN Admin</span>
     </div>
   )

@@ -10,6 +10,7 @@ import {
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAdminAuth } from '../context/AdminAuthContext'
+import { LOGO } from '../lib/siteConfig'
 
 
 export default function Header() {
@@ -82,11 +83,13 @@ export default function Header() {
           className="flex min-w-0 items-center gap-2 sm:gap-3"
           onClick={closeMobileMenu}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 sm:h-12 sm:w-12">
-            <span className="text-sm font-medium text-white sm:text-[17px]">
-              KZN
-            </span>
-          </div>
+          <img
+            src={LOGO.src}
+            alt=""
+            width="206"
+            height="184"
+            className="h-12 w-auto shrink-0 sm:h-14"
+          />
 
           <div className="min-w-0 leading-none">
             <div className="truncate text-base font-semibold tracking-tight text-white sm:text-[22px]">

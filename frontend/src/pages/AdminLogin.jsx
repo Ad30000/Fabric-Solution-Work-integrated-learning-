@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import usePageTitle from '../lib/usePageTitle'
+import { useAdminAuth } from '../context/AdminAuthContext'
+import { LOGO } from '../lib/siteConfig'
 
 const AdminLogin = () => {
   usePageTitle('Admin Login')
@@ -9,6 +11,7 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [isLockedOut, setIsLockedOut] = useState(false);
   const navigate = useNavigate();
+  const auth = useAdminAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,6 +29,8 @@ const AdminLogin = () => {
       const data = await response.json();
 
       if (response.ok) {
+        // Tell the rest of the site (store header, admin pages) we're signed in
+        await auth?.checkSession?.();
         navigate('/admin/dashboard');
       } else if (response.status === 429) {
         setIsLockedOut(true);
@@ -38,18 +43,25 @@ const AdminLogin = () => {
     }
   };
 
+  // Already signed in (e.g. coming back from "View Store"): skip the form
+  if (auth?.isAuthenticated && !auth?.isLoading) {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
+
   return (
     // Gray background container
     <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-[#f9fafb] px-4 py-12">
       {/* White Card */}
       <div className="w-full max-w-md rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
         
-        {/* Lock Icon Circle */}
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-          <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
+        {/* Logo */}
+        <img
+          src={LOGO.src}
+          alt={LOGO.alt}
+          width="206"
+          height="184"
+          className="mx-auto mb-6 h-24 w-auto rounded-lg"
+        />
 
         {/* Title */}
         <h2 className="mb-1 text-center text-2xl font-bold text-gray-900">Admin Login</h2>

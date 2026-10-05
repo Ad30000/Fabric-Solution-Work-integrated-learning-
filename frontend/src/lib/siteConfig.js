@@ -34,3 +34,12 @@ export const whatsappLink = (text) =>
 
 // Date shown on the Terms and Privacy pages - update when the text changes
 export const LEGAL_LAST_UPDATED = '5 October 2026'
+
+// Logo files live in /public. logo.jpg has a black background (use it on the
+// black header and on light backgrounds as a tile); logo-transparent.png is
+// for dark backgrounds such as the footer.
+export const LOGO = {
+  src: '/logo.jpg',
+  transparent: '/logo-transparent.png',
+  alt: 'KZN Fasteners logo',
+}

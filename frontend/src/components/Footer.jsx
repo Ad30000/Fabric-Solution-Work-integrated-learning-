@@ -3,6 +3,7 @@ import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import {
   ADDRESS_LINES,
   BUSINESS,
+  LOGO,
   MAPS_URL,
   whatsappLink,
 } from '../lib/siteConfig'
@@ -19,6 +20,14 @@ export default function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Company */}
           <div>
+            <img
+              src={LOGO.transparent}
+              alt={LOGO.alt}
+              width="190"
+              height="168"
+              loading="lazy"
+              className="mb-4 h-20 w-auto"
+            />
             <h2 className="text-[20px] font-semibold">{BUSINESS.name}</h2>
 
             <p className="mt-5 max-w-[340px] text-[16px] leading-6 text-gray-400">
