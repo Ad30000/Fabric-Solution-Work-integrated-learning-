@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import AdminLayout from '../components/AdminLayout'
 
 const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
@@ -107,62 +108,8 @@ const AdminDashboard = () => {
     setCurrentPage(1);
   };
 
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/admin/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
-    } catch (err) {
-      console.error('Logout failed', err);
-    }
-    window.location.href = '/admin/login';
-  };
-
   return (
-    <div className="flex min-h-screen bg-[#f9fafb]">
-      {/* ===== Sidebar ===== */}
-      <aside className="hidden w-64 flex-col bg-white border-r border-gray-200 lg:flex">
-        <div className="flex h-20 items-center gap-3 border-b border-gray-100 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white">
-            KZN
-          </div>
-          <span className="text-lg font-bold text-gray-900">KZN Admin</span>
-        </div>
-
-        <nav className="flex-1 space-y-1 px-3 py-6">
-          <SidebarLink to="/admin/dashboard" icon={GridIcon} label="Dashboard" active />
-          <SidebarLink to="/admin/products" icon={BoxIcon} label="Products" />
-          <SidebarLink to="/admin/orders" icon={CartIcon} label="Orders" />
-          <SidebarLink to="/admin/quotes" icon={FileIcon} label="Quotes" />
-          <SidebarLink to="/admin/inventory" icon={BoxIcon} label="Inventory" />
-          <SidebarLink to="/admin/payments" icon={DollarIcon} label="Payments" />
-        </nav>
-      </aside>
-
-      {/* ===== Main ===== */}
-      <div className="flex flex-1 flex-col">
-        {/* Top bar */}
-        <header className="flex h-20 items-center justify-end gap-3 border-b border-gray-200 bg-white px-6">
-          <Link
-            to="/"
-            className="rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            View Store
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-          >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            Logout
-          </button>
-        </header>
-
-        {/* Content */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
+    <AdminLayout>
           <h1 className="mb-1 text-2xl font-bold text-gray-900">Dashboard</h1>
           <p className="mb-6 text-sm text-gray-500">Welcome to your admin dashboard</p>
 
@@ -345,9 +292,7 @@ const AdminDashboard = () => {
               </button>
             </div>
           )}
-        </main>
-      </div>
-    </div>
+    </AdminLayout>
   );
 };
 
@@ -356,20 +301,6 @@ export default AdminDashboard;
 /* ============================================================
    Helper components
    ============================================================ */
-
-const SidebarLink = ({ to, icon: Icon, label, active = false }) => (
-  <Link
-    to={to}
-    className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-      active
-        ? 'bg-red-50 text-red-600'
-        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-    }`}
-  >
-    <Icon className="h-5 w-5" />
-    {label}
-  </Link>
-);
 
 const StatCard = ({ label, value, color, icon: Icon }) => (
   <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
@@ -384,11 +315,6 @@ const StatCard = ({ label, value, color, icon: Icon }) => (
 );
 
 /* ===== Inline SVG icons ===== */
-const GridIcon = (props) => (
-  <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-  </svg>
-);
 
 const BoxIcon = (props) => (
   <svg {...props} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
