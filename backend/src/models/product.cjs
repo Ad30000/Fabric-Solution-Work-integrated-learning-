@@ -32,6 +32,8 @@ module.exports = (sequelize) => {
     Product.hasMany(models.OrderItem, { foreignKey: 'product_id' })
     Product.hasMany(models.QuoteItem, { foreignKey: 'product_id' })
     Product.hasMany(models.InventoryAdjustment, { foreignKey: 'product_id' })
+    // Colours, each with its own stock (see ProductVariant)
+    Product.hasMany(models.ProductVariant, { foreignKey: 'product_id', as: 'variants' })
   }
 
   return Product

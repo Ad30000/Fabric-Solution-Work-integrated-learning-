@@ -140,6 +140,7 @@ const listOrders = async (req, res, next) => {
         product_id: item.product_id,
         product_name: item.Product?.name || 'Product',
         product_image: item.Product?.image_url || null,
+        color_name: item.color_name || null,
         quantity: item.quantity,
         unit_price: Number(item.unit_price),
         line_total: Number(item.unit_price) * item.quantity,

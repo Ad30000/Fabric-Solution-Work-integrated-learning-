@@ -9,6 +9,8 @@ import { buildWhatsAppQuoteLink } from '../lib/quoteLinks'
 import ConsentCheckbox from '../components/ConsentCheckbox'
 import { trackEvent } from '../lib/analytics'
 import usePageTitle from '../lib/usePageTitle'
+import { cartKey } from '../lib/cart'
+import ColourDot from '../components/ColourDot'
 
 export default function QuoteRequest() {
   usePageTitle('Request a Quote')
@@ -25,6 +27,9 @@ export default function QuoteRequest() {
     () =>
       (fromProduct || cartItems).map((item) => ({
         product_id: Number(item.product_id),
+        variant_id: item.variant_id || null,
+        color_name: item.color_name || null,
+        color_hex: item.color_hex || null,
         name: item.name,
         image_url: item.image_url || item.image || null,
         quantity: Number(item.quantity) || 1,
@@ -73,7 +78,11 @@ export default function QuoteRequest() {
     phone: form.phone.trim() || null,
     message: form.message.trim(),
     submission_channel: channel,
-    items: items.map(({ product_id, quantity }) => ({ product_id, quantity })),
+    items: items.map(({ product_id, variant_id, quantity }) => ({
+      product_id,
+      quantity,
+      ...(variant_id ? { variant_id } : {}), // chosen colour, if any
+    })),
   })
 
   const finish = () => {
@@ -219,7 +228,7 @@ export default function QuoteRequest() {
             ) : (
               <div className="space-y-3">
                 {items.map((item) => (
-                  <div key={item.product_id} className="flex items-center gap-3 border-b border-gray-100 pb-3 last:border-0">
+                  <div key={cartKey(item)} className="flex items-center gap-3 border-b border-gray-100 pb-3 last:border-0">
                     {item.image_url ? (
                       <img src={item.image_url} alt={item.name} className="h-14 w-14 shrink-0 rounded-md bg-gray-100 object-cover" />
                     ) : (
@@ -227,6 +236,12 @@ export default function QuoteRequest() {
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-gray-900">{item.name}</p>
+                      {item.color_name && (
+                        <p className="flex items-center gap-1.5 text-xs text-gray-700">
+                          <ColourDot hex={item.color_hex} size="h-3 w-3" />
+                          Colour: {item.color_name}
+                        </p>
+                      )}
                       <p className="text-xs text-gray-500">Quantity: {item.quantity}</p>
                     </div>
                   </div>

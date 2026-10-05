@@ -10,7 +10,12 @@ const {
   OrderItem,
   OrderStatusHistory,
 } = require('../models/index.cjs')
+const {
+  activeVariantsByProduct,
+  resolveLineVariant,
+} = require('../services/variantService.cjs')
 
+// Same product + same colour is merged; different colours stay separate lines
 function normaliseItems(items) {
   if (!Array.isArray(items)) return []
   const combined = new Map()
@@ -18,15 +23,16 @@ function normaliseItems(items) {
   for (const item of items) {
     const productId = Number(item.product_id)
     const quantity = Number(item.quantity)
+    const variantId = Number(item.variant_id) || null
     if (!Number.isInteger(productId) || productId <= 0) continue
     if (!Number.isInteger(quantity) || quantity <= 0) continue
-    combined.set(productId, (combined.get(productId) || 0) + quantity)
+    const key = `${productId}:${variantId || 0}`
+    const line = combined.get(key) || { product_id: productId, variant_id: variantId, quantity: 0 }
+    line.quantity += quantity
+    combined.set(key, line)
   }
 
-  return [...combined.entries()].map(([product_id, quantity]) => ({
-    product_id,
-    quantity,
-  }))
+  return [...combined.values()]
 }
 
 function quoteIncludes() {
@@ -78,7 +84,7 @@ const createQuote = async (req, res, next) => {
 
   const transaction = await sequelize.transaction()
   try {
-    const productIds = items.map((item) => item.product_id)
+    const productIds = [...new Set(items.map((item) => item.product_id))]
     const products = await Product.findAll({
       where: { product_id: productIds, is_active: true },
       transaction,
@@ -87,6 +93,24 @@ const createQuote = async (req, res, next) => {
     if (products.length !== productIds.length) {
       await transaction.rollback()
       return res.status(400).json({ message: 'One or more selected products are unavailable.' })
+    }
+
+    // Products with colours need a valid colour on each line
+    const productMap = new Map(products.map((p) => [p.product_id, p]))
+    const variantsMap = await activeVariantsByProduct(productIds, transaction)
+    let quoteLines
+    try {
+      quoteLines = items.map((item) => {
+        const { variant, color_name } = resolveLineVariant(
+          productMap.get(item.product_id),
+          item.variant_id,
+          variantsMap
+        )
+        return { ...item, variant_id: variant?.variant_id || null, color_name }
+      })
+    } catch (error) {
+      await transaction.rollback()
+      return res.status(400).json({ message: error.message })
     }
 
     const quote = await QuoteRequest.create(
@@ -104,7 +128,7 @@ const createQuote = async (req, res, next) => {
     )
 
     await QuoteItem.bulkCreate(
-      items.map((item) => ({ ...item, quote_id: quote.quote_id })),
+      quoteLines.map((item) => ({ ...item, quote_id: quote.quote_id })),
       { transaction }
     )
 
@@ -290,6 +314,8 @@ const convertQuote = async (req, res, next) => {
       return {
         order_id: order.order_id,
         product_id: item.product_id,
+        variant_id: item.variant_id || null,
+        color_name: item.color_name || null,
         quantity: item.quantity,
         unit_price: proportionalUnitPrice.toFixed(2),
       }

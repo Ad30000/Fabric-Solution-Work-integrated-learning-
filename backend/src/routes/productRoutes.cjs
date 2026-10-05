@@ -26,7 +26,7 @@ router.post(
   '/',
   authenticate,
   requireAdmin,
-  upload.single('image'),
+  upload.any(),
   validateProductPayload,
   createProduct
 )
@@ -36,7 +36,7 @@ router.put(
   authenticate,
   requireAdmin,
   validateProductId,
-  upload.single('image'),
+  upload.any(),
   validateProductPayload,
   updateProduct
 )

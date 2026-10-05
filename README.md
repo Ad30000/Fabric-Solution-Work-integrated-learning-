@@ -252,6 +252,22 @@ The webhook is what marks an order **Paid** and takes the stock off, so an
 order that stays *Pending* after a successful payment means the webhook secret
 or URL is wrong (check the API logs for `Rejected Yoco webhook`).
 
+### Product colours
+
+Products (e.g. fabrics) can have colours, each with its own stock and optional
+photo (`ProductVariants` table, migration `20261006090000-add-product-colour-variants`).
+
+- **Admin → Products → Edit → Colours:** add a colour name, swatch, stock and
+  photo. With colours, the product's stock is the total of its colours.
+- **Store:** the product page has a colour picker (photo and stock follow the
+  colour); a fabric in two colours is two cart lines.
+- **Orders and quotes** save the colour (`variant_id` + a copy of `color_name`),
+  shown in admin orders, quotes, order tracking and the WhatsApp quote text.
+- **Stock** is taken from the paid colour; **Inventory** adjusts per colour and
+  the audit reason is prefixed with the colour, e.g. `[Navy] New shipment`.
+- Removing a colour hides it (kept for order history); re-adding the same
+  name brings it back.
+
 ### Legal pages, SEO and analytics
 
 - **Terms & Conditions** (`/terms`) and **Privacy Policy** (`/privacy`),

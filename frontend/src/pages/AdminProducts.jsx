@@ -160,6 +160,7 @@ const ProductCard = ({ product, onEdit, onDelete }) => {
             <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
           </svg>
           Stock: {product.stock_quantity}
+          {product.variants?.length > 0 && ` · ${product.variants.length} colour${product.variants.length === 1 ? '' : 's'}`}
         </p>
 
         <div className="mb-3 flex items-baseline gap-2">
@@ -216,6 +217,43 @@ const ProductModal = ({ product, onClose, onSave }) => {
     on_sale: Boolean(product?.on_sale),
   });
   const [categories, setCategories] = useState([]);
+  // Colours: each has its own stock and optional photo. `key` is only for React.
+  const [colours, setColours] = useState(() =>
+    (product?.variants || []).map((v, i) => ({
+      key: `v${v.variant_id ?? i}`,
+      variant_id: v.variant_id,
+      color_name: v.color_name || '',
+      color_hex: v.color_hex || '#cccccc',
+      stock_quantity: v.stock_quantity ?? 0,
+      image_url: v.image_url || '',
+      file: null,
+      preview: '',
+    }))
+  );
+  const hadColours = (product?.variants || []).length > 0;
+  const colourStockTotal = colours.reduce((sum, c) => sum + (Number(c.stock_quantity) || 0), 0);
+
+  const addColour = () =>
+    setColours((prev) => [
+      ...prev,
+      { key: `new${Date.now()}${prev.length}`, variant_id: null, color_name: '', color_hex: '#cccccc', stock_quantity: 0, image_url: '', file: null, preview: '' },
+    ]);
+  const updateColour = (key, field, value) =>
+    setColours((prev) => prev.map((c) => (c.key === key ? { ...c, [field]: value } : c)));
+  const removeColour = (key) => setColours((prev) => prev.filter((c) => c.key !== key));
+  const chooseColourPhoto = (key, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type) || file.size > MAX_IMAGE_BYTES) {
+      setError('Colour photos must be JPG, PNG or WebP and up to 5 MB.');
+      e.target.value = '';
+      return;
+    }
+    setError('');
+    setColours((prev) =>
+      prev.map((c) => (c.key === key ? { ...c, file, preview: URL.createObjectURL(file) } : c))
+    );
+  };
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
 
@@ -284,16 +322,44 @@ const ProductModal = ({ product, onClose, onSave }) => {
       setError('The sale price cannot be more than the normal price.');
       return;
     }
+    const names = colours.map((c) => c.color_name.trim().toLowerCase());
+    if (names.some((n) => !n)) {
+      setError('Every colour needs a name (e.g. Navy).');
+      return;
+    }
+    if (new Set(names).size !== names.length) {
+      setError('Two colours have the same name.');
+      return;
+    }
 
     const data = new FormData();
     data.append('name', form.name.trim());
     data.append('description', form.description);
     data.append('price', String(form.price));
     data.append('sale_price', form.sale_price === '' ? '' : String(form.sale_price));
-    data.append('stock_quantity', String(form.stock_quantity));
+    data.append('stock_quantity', String(colours.length ? colourStockTotal : form.stock_quantity));
     data.append('category_id', form.category_id);
     data.append('featured', String(form.featured));
     data.append('on_sale', String(form.on_sale));
+    // Colours (sent when there are any, or to remove ones the product had)
+    if (colours.length || hadColours) {
+      data.append(
+        'variants',
+        JSON.stringify(
+          colours.map((c, i) => ({
+            variant_id: c.variant_id,
+            color_name: c.color_name.trim(),
+            color_hex: c.color_hex,
+            stock_quantity: Number(c.stock_quantity) || 0,
+            image_url: c.file ? null : c.image_url || null,
+            upload: c.file ? String(i) : null,
+          }))
+        )
+      );
+      colours.forEach((c, i) => {
+        if (c.file) data.append(`variant_image_${i}`, c.file);
+      });
+    }
     if (imageFile) data.append('image', imageFile);
     else data.append('image_url', form.image_url.trim());
 
@@ -350,12 +416,14 @@ const ProductModal = ({ product, onClose, onSave }) => {
               </select>
             </Field>
 
-            <Field label="Stock Quantity" required>
+            <Field label={colours.length ? 'Stock (total of colours)' : 'Stock Quantity'} required>
               <input
                 type="number"
                 min="0"
                 required
-                value={form.stock_quantity}
+                aria-label="Stock Quantity"
+                disabled={colours.length > 0}
+                value={colours.length ? colourStockTotal : form.stock_quantity}
                 onChange={update('stock_quantity')}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
               />
@@ -440,6 +508,84 @@ const ProductModal = ({ product, onClose, onSave }) => {
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
               />
             </Field>
+          </div>
+
+          <div className="rounded-md border border-gray-200 p-3">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-gray-700">Colours</p>
+                <p className="text-xs text-gray-500">
+                  Optional. Add colours if this product comes in more than one. Each colour has its own stock.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addColour}
+                className="shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              >
+                + Add colour
+              </button>
+            </div>
+
+            {colours.length > 0 && (
+              <ul className="space-y-2">
+                {colours.map((c, index) => (
+                  <li key={c.key} className="flex flex-wrap items-center gap-2 rounded-md bg-gray-50 p-2">
+                    <input
+                      type="color"
+                      aria-label={`Swatch colour ${index + 1}`}
+                      value={c.color_hex}
+                      onChange={(e) => updateColour(c.key, 'color_hex', e.target.value)}
+                      className="h-9 w-9 shrink-0 cursor-pointer rounded border border-gray-300 bg-white p-0.5"
+                    />
+                    <input
+                      type="text"
+                      aria-label={`Colour name ${index + 1}`}
+                      placeholder="Colour name, e.g. Navy"
+                      value={c.color_name}
+                      maxLength={60}
+                      onChange={(e) => updateColour(c.key, 'color_name', e.target.value)}
+                      className="min-w-[8rem] flex-1 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      aria-label={`Stock for colour ${index + 1}`}
+                      value={c.stock_quantity}
+                      onChange={(e) => updateColour(c.key, 'stock_quantity', e.target.value)}
+                      className="w-20 rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                    />
+                    <label className="flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-700 hover:bg-gray-50">
+                      {c.preview || c.image_url ? (
+                        <img src={c.preview || c.image_url} alt="" className="h-6 w-6 rounded object-cover" />
+                      ) : null}
+                      {c.preview || c.image_url ? 'Change photo' : 'Photo'}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        aria-label={`Photo for colour ${index + 1}`}
+                        onChange={(e) => chooseColourPhoto(c.key, e)}
+                        className="sr-only"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => removeColour(c.key)}
+                      aria-label={`Remove colour ${c.color_name || index + 1}`}
+                      className="rounded-md px-2 py-1.5 text-xs text-red-600 hover:bg-red-50"
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {hadColours && colours.length === 0 && (
+              <p className="mt-2 text-xs text-orange-700">
+                All colours removed - the product will use the single stock number above.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">

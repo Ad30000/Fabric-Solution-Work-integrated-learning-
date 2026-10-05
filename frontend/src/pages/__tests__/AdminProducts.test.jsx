@@ -66,4 +66,68 @@ describe('Admin product form', () => {
     await user.upload(screen.getByLabelText('Upload product photo'), new File(['x'], 'a.pdf', { type: 'application/pdf' }))
     expect(screen.getByText(/JPG, PNG or WebP image/)).toBeInTheDocument()
   })
+
+  test('colours are sent with their own stock and photo, and the total stock follows them', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <MemoryRouter>
+        <AdminProducts />
+      </MemoryRouter>
+    )
+    await user.click(await screen.findByRole('button', { name: /Add Product/ }))
+    const [nameInput] = container.querySelectorAll('form input[type="text"]')
+    await user.type(nameInput, 'Velvet')
+    await user.selectOptions(await screen.findByLabelText('Category'), await screen.findByRole('option', { name: 'Genuine Leather' }))
+    await user.type(container.querySelector('form textarea'), 'Soft velvet')
+    const priceInput = container.querySelector('form input[step="0.01"]')
+    await user.clear(priceInput)
+    await user.type(priceInput, '200')
+
+    await user.click(screen.getByRole('button', { name: '+ Add colour' }))
+    await user.type(screen.getByLabelText('Colour name 1'), 'Navy')
+    await user.clear(screen.getByLabelText('Stock for colour 1'))
+    await user.type(screen.getByLabelText('Stock for colour 1'), '5')
+    const navyPhoto = new File(['n'], 'navy.png', { type: 'image/png' })
+    await user.upload(screen.getByLabelText('Photo for colour 1'), navyPhoto)
+
+    await user.click(screen.getByRole('button', { name: '+ Add colour' }))
+    await user.type(screen.getByLabelText('Colour name 2'), 'Red')
+    await user.clear(screen.getByLabelText('Stock for colour 2'))
+    await user.type(screen.getByLabelText('Stock for colour 2'), '3')
+
+    // The product stock is now the total of the colours
+    expect(screen.getByLabelText('Stock Quantity')).toBeDisabled()
+    expect(screen.getByLabelText('Stock Quantity')).toHaveValue(8)
+
+    await user.click(screen.getAllByRole('button', { name: 'Add Product' }).at(-1))
+
+    expect(saved.get('stock_quantity')).toBe('8')
+    expect(JSON.parse(saved.get('variants'))).toEqual([
+      expect.objectContaining({ color_name: 'Navy', stock_quantity: 5, upload: '0' }),
+      expect.objectContaining({ color_name: 'Red', stock_quantity: 3, upload: null }),
+    ])
+    expect(saved.get('variant_image_0')).toBe(navyPhoto)
+  })
+
+  test('two colours with the same name are refused', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <MemoryRouter>
+        <AdminProducts />
+      </MemoryRouter>
+    )
+    await user.click(await screen.findByRole('button', { name: /Add Product/ }))
+    const [nameInput] = container.querySelectorAll('form input[type="text"]')
+    await user.type(nameInput, 'Velvet')
+    await user.selectOptions(await screen.findByLabelText('Category'), await screen.findByRole('option', { name: 'Genuine Leather' }))
+    await user.type(container.querySelector('form textarea'), 'Soft velvet')
+    await user.type(container.querySelector('form input[step="0.01"]'), '5')
+    await user.click(screen.getByRole('button', { name: '+ Add colour' }))
+    await user.type(screen.getByLabelText('Colour name 1'), 'Red')
+    await user.click(screen.getByRole('button', { name: '+ Add colour' }))
+    await user.type(screen.getByLabelText('Colour name 2'), 'red')
+    await user.click(screen.getAllByRole('button', { name: 'Add Product' }).at(-1))
+    expect(screen.getByText('Two colours have the same name.')).toBeInTheDocument()
+    expect(saved).toBeNull()
+  })
 })

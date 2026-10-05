@@ -219,6 +219,7 @@ export default function OrderTracking() {
                       )}
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{item.product?.name || 'Product'}</p>
+                        {item.color_name && <p className="text-xs text-gray-700">Colour: {item.color_name}</p>}
                         <p className="text-xs text-gray-500">Quantity: {item.quantity}</p>
                       </div>
                       <p className="text-sm font-semibold text-gray-900">

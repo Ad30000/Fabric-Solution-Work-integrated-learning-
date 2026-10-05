@@ -70,10 +70,15 @@ export const api = {
 
   // Admin — inventory
   inventory: () => adminRequest('/admin/inventory'),
-  adjustInventory: (productId, stockQuantity, reason) =>
+  // variantId: which colour to adjust (products with colours only)
+  adjustInventory: (productId, stockQuantity, reason, variantId = null) =>
     adminRequest(`/admin/inventory/${productId}`, {
       method: 'PATCH',
-      body: json({ stock_quantity: stockQuantity, reason }),
+      body: json({
+        stock_quantity: stockQuantity,
+        reason,
+        ...(variantId ? { variant_id: variantId } : {}),
+      }),
     }),
   inventoryAudit: (productId) =>
     adminRequest(`/admin/inventory/${productId}/audit`),

@@ -10,6 +10,8 @@ import {
 import { getProducts } from '../api/products'
 import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import usePageTitle from '../lib/usePageTitle'
+import { addToStoredCart, hasColours, productColours } from '../lib/cart'
+import ColourDot from '../components/ColourDot'
 
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23f3f4f6'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='14' fill='%239ca3af' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E"
@@ -72,6 +74,9 @@ function ProductCard({
     }
   }
 
+  const colours = productColours(product)
+  const needsColour = hasColours(product)
+
   const handleAddToCart = (event) => {
     event.stopPropagation()
 
@@ -79,39 +84,13 @@ function ProductCard({
       return
     }
 
-     //MDN,(N/A)
-    const existingCart = JSON.parse(
-      localStorage.getItem('kzn_cart') || '[]'
-    )
-
-    const existingItem = existingCart.find(
-      (item) => item.product_id === product.product_id
-    )
-
-    let updatedCart
-
-    if (existingItem) {
-      updatedCart = existingCart.map((item) =>
-        item.product_id === product.product_id
-          ? {
-              ...item,
-              quantity: item.quantity + 1,
-            }
-          : item
-      )
-    } else {
-      updatedCart = [
-        ...existingCart,
-        {
-          ...product,
-          quantity: 1,
-        },
-      ]
+    // Fabrics with colours: the customer picks the colour on the product page
+    if (needsColour) {
+      navigate(`/products/${product.product_id}`)
+      return
     }
 
-    localStorage.setItem('kzn_cart', JSON.stringify(updatedCart))
-
-    window.dispatchEvent(new Event('cartUpdated'))
+    addToStoredCart(product, 1)
 
     setAddingToCart(true)
 
@@ -225,6 +204,21 @@ function ProductCard({
           {product.description || 'Quality upholstery supply.'}
         </p>
 
+        {colours.length > 0 && (
+          <div className="mb-3 flex items-center gap-1.5" aria-label={`Available in ${colours.length} colours`}>
+            {colours.slice(0, 6).map((colour) => (
+              <span key={colour.variant_id} title={colour.color_name}>
+                {colour.color_hex ? (
+                  <ColourDot hex={colour.color_hex} size="h-4 w-4" />
+                ) : null}
+              </span>
+            ))}
+            <span className="text-xs text-gray-500">
+              {colours.length} colour{colours.length === 1 ? '' : 's'}
+            </span>
+          </div>
+        )}
+
         {/* Price */}
         <div className="mb-2">
           {product.on_sale && product.sale_price ? (
@@ -285,9 +279,11 @@ function ProductCard({
           <button
             type="button"
             aria-label={
-              inStock
-                ? `Add ${product.name} to cart`
-                : `${product.name} is out of stock`
+              !inStock
+                ? `${product.name} is out of stock`
+                : needsColour
+                  ? `Choose a colour for ${product.name}`
+                  : `Add ${product.name} to cart`
             }
             disabled={!inStock}
             onClick={handleAddToCart}

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { AlertTriangle, History, Package, RefreshCw } from 'lucide-react'
 import { api } from '../api/client'
 import AdminLayout, { Modal, Notice } from '../components/AdminLayout'
+import ColourDot from '../components/ColourDot'
 
 function StockBadge({ quantity }) {
   if (quantity === 0) {
@@ -51,11 +52,15 @@ export default function AdminInventory() {
     await fetchInventory()
   }
 
-  const openAdjust = (product) => {
-    setSelected(product)
-    setQuantity(String(product.stock_quantity))
+  // For products with colours, `colour` says which colour's stock to change
+  const openAdjust = (product, colour = null) => {
+    setSelected({ ...product, colour })
+    setQuantity(String(colour ? colour.stock_quantity : product.stock_quantity))
     setReason('')
   }
+  const selectedLabel = selected
+    ? `${selected.name}${selected.colour ? ` (${selected.colour.color_name})` : ''}`
+    : ''
 
   const saveAdjustment = async () => {
     const next = Number(quantity)
@@ -69,8 +74,12 @@ export default function AdminInventory() {
     }
     setSaving(true)
     try {
-      await api.adjustInventory(selected.product_id, next, reason.trim())
-      setNotice({ type: 'success', text: `Stock for "${selected.name}" updated to ${next}. Audit entry recorded.` })
+      if (selected.colour) {
+        await api.adjustInventory(selected.product_id, next, reason.trim(), selected.colour.variant_id)
+      } else {
+        await api.adjustInventory(selected.product_id, next, reason.trim())
+      }
+      setNotice({ type: 'success', text: `Stock for "${selectedLabel}" updated to ${next}. Audit entry recorded.` })
       setSelected(null)
       // The storefront reads stock straight from the API, so it updates immediately
       await loadInventory()
@@ -144,16 +153,44 @@ export default function AdminInventory() {
                     <Package className="h-6 w-6 text-gray-500" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-500">Current stock</p>
+                    <p className="text-sm text-gray-500">{product.variants?.length > 0 ? 'Total stock (all colours)' : 'Current stock'}</p>
                     <p className="text-3xl font-bold text-gray-900" data-testid={`stock-${product.product_id}`}>
                       {stock}
                     </p>
                   </div>
                 </div>
+                {product.variants?.length > 0 && (
+                  <ul className="mb-4 divide-y divide-gray-100 rounded-md border border-gray-200" aria-label={`Colours of ${product.name}`}>
+                    {product.variants.map((colour) => {
+                      const colourStock = Number(colour.stock_quantity)
+                      return (
+                        <li key={colour.variant_id} className="flex items-center gap-2 px-3 py-2 text-sm">
+                          <ColourDot hex={colour.color_hex} />
+                          <span className="min-w-0 flex-1 truncate text-gray-800">{colour.color_name}</span>
+                          <span className={`font-semibold ${colourStock === 0 ? 'text-red-600' : colourStock < 10 ? 'text-orange-600' : 'text-gray-900'}`}>
+                            {colourStock}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openAdjust(product, colour)}
+                            aria-label={`Adjust stock for ${product.name} (${colour.color_name})`}
+                            className="rounded border border-gray-300 px-2 py-0.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                          >
+                            Adjust
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => openAdjust(product)} className="flex-1 rounded-md bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700">
-                    Adjust Stock
-                  </button>
+                  {product.variants?.length > 0 ? (
+                    <p className="flex-1 self-center text-xs text-gray-500">Stock is kept per colour - use Adjust next to a colour.</p>
+                  ) : (
+                    <button type="button" onClick={() => openAdjust(product)} className="flex-1 rounded-md bg-red-600 py-2 text-sm font-semibold text-white hover:bg-red-700">
+                      Adjust Stock
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => showAudit(product)}
@@ -171,7 +208,7 @@ export default function AdminInventory() {
       )}
 
       {selected && (
-        <Modal title={`Adjust Stock - ${selected.name}`} onClose={() => setSelected(null)}>
+        <Modal title={`Adjust Stock - ${selectedLabel}`} onClose={() => setSelected(null)}>
           <div className="space-y-4">
             <div>
               <label htmlFor="stockQuantity" className="mb-1.5 block text-sm font-medium text-gray-700">

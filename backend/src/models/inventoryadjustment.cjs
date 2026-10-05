@@ -10,6 +10,7 @@ module.exports = (sequelize) => {
         autoIncrement: true,
       },
       product_id: { type: DataTypes.INTEGER, allowNull: false },
+      variant_id: { type: DataTypes.INTEGER, allowNull: true },
       admin_id: { type: DataTypes.INTEGER, allowNull: false },
       old_quantity: { type: DataTypes.INTEGER, allowNull: false },
       new_quantity: { type: DataTypes.INTEGER, allowNull: false },
@@ -25,6 +26,7 @@ module.exports = (sequelize) => {
 
   InventoryAdjustment.associate = (models) => {
     InventoryAdjustment.belongsTo(models.Product, { foreignKey: 'product_id' })
+    InventoryAdjustment.belongsTo(models.ProductVariant, { foreignKey: 'variant_id', as: 'variant' })
     InventoryAdjustment.belongsTo(models.User, {
       foreignKey: 'admin_id',
       as: 'Admin',

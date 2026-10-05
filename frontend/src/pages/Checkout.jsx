@@ -7,6 +7,7 @@ import { apiFetch } from '../lib/api';
 import ConsentCheckbox from '../components/ConsentCheckbox';
 import { trackEvent } from '../lib/analytics';
 import usePageTitle from '../lib/usePageTitle'
+import { cartKey } from '../lib/cart'
 
 export default function Checkout() {
   usePageTitle('Checkout')
@@ -43,6 +44,7 @@ export default function Checkout() {
       const orderPayload = {
         items: cartItems.map((item) => ({
           product_id: item.product_id ?? item.id,
+          ...(item.variant_id ? { variant_id: item.variant_id } : {}),
           quantity: item.quantity,
         })),
         delivery_address: form.address,
@@ -59,6 +61,7 @@ export default function Checkout() {
         items: cartItems.map((item) => ({
           item_id: String(item.product_id),
           item_name: item.name,
+          ...(item.color_name ? { item_variant: item.color_name } : {}),
           quantity: item.quantity,
         })),
       });
@@ -228,7 +231,7 @@ export default function Checkout() {
                 const lineTotal = Number(item.price) * item.quantity;
 
                 return (
-                  <div key={item.id || item.product_id} className="flex items-center gap-3">
+                  <div key={cartKey(item)} className="flex items-center gap-3">
                     <img
                       src={image || 'https://via.placeholder.com/60'}
                       alt={item.name}
@@ -238,7 +241,9 @@ export default function Checkout() {
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {item.name}
                       </p>
-                      <p className="text-xs text-gray-500">Qty: {item.quantity}</p>
+                      <p className="text-xs text-gray-500">
+                        {item.color_name ? `${item.color_name} · ` : ''}Qty: {item.quantity}
+                      </p>
                     </div>
                     <p className="text-sm font-semibold text-gray-900 whitespace-nowrap">
                       R{lineTotal.toFixed(2)}

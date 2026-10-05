@@ -333,6 +333,9 @@ function OrderCard({ order, onStatusChange }) {
               </div>
               <span className="flex-1 text-sm text-gray-900">
                 {item.product_name}
+                {item.color_name && (
+                  <span className="ml-1 font-medium text-red-700">({item.color_name})</span>
+                )}
               </span>
               <span className="text-xs text-gray-500">
                 Qty: {item.quantity}

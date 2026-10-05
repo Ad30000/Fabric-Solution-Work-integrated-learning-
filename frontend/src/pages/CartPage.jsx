@@ -1,8 +1,10 @@
 import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
+import ColourDot from '../components/ColourDot';
 import { useCart } from '../context/CartContext';
 import usePageTitle from '../lib/usePageTitle'
+import { cartKey } from '../lib/cart'
 
 export default function CartPage() {
   usePageTitle('Shopping Cart')
@@ -59,7 +61,7 @@ export default function CartPage() {
 
             return (
               <div
-                key={item.product_id}
+                key={cartKey(item)}
                 className="grid grid-cols-[100px_1fr_auto] gap-4 p-4 bg-white border border-gray-200 rounded-lg items-center"
               >
                 {/* Image */}
@@ -74,6 +76,12 @@ export default function CartPage() {
                   <h3 className="font-semibold text-gray-900 text-lg truncate">
                     {item.name}
                   </h3>
+                  {item.color_name && (
+                    <p className="mt-0.5 flex items-center gap-1.5 text-sm text-gray-700">
+                      <ColourDot hex={item.color_hex} />
+                      Colour: {item.color_name}
+                    </p>
+                  )}
                   <p className="text-sm text-gray-500 capitalize">
                     {item.category || 'Product'}
                   </p>
@@ -94,7 +102,7 @@ export default function CartPage() {
                     {/* Quantity Controls */}
                     <div className="flex items-center bg-gray-100 rounded-md">
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity - 1)}
+                        onClick={() => updateQuantity(cartKey(item), item.quantity - 1)}
                         disabled={item.quantity <= 1}
                         className="w-9 h-9 text-gray-700 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-l-md font-medium"
                         aria-label="Decrease quantity"
@@ -105,8 +113,9 @@ export default function CartPage() {
                         {item.quantity}
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.product_id, item.quantity + 1)}
-                        className="w-9 h-9 text-gray-700 hover:bg-gray-200 rounded-r-md font-medium"
+                        onClick={() => updateQuantity(cartKey(item), item.quantity + 1)}
+                        disabled={Number(item.stock_quantity) > 0 && item.quantity >= Number(item.stock_quantity)}
+                        className="w-9 h-9 text-gray-700 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-r-md font-medium"
                         aria-label="Increase quantity"
                       >
                         +
@@ -115,7 +124,7 @@ export default function CartPage() {
 
                     {/* Remove button */}
                     <button
-                      onClick={() => removeFromCart(item.product_id)}
+                      onClick={() => removeFromCart(cartKey(item))}
                       className="flex items-center gap-1.5 text-sm font-medium text-red-500 hover:text-red-700"
                     >
                       <Trash2 size={16} />

@@ -1,5 +1,6 @@
 // src/context/CartContext.jsx
 import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
+import { cartKey } from '../lib/cart';
 
 const CartContext = createContext();
 
@@ -43,29 +44,33 @@ export const CartProvider = ({ children }) => {
   // the URL but nothing loaded until a refresh.
   const addToCart = useCallback((product) => {
     setCartItems((prev) => {
-      const existing = prev.find((item) => item.product_id === product.product_id);
+      const key = cartKey(product);
+      const existing = prev.find((item) => cartKey(item) === key);
       if (existing) {
         return prev.map((item) =>
-          item.product_id === product.product_id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
+          cartKey(item) === key ? { ...item, quantity: item.quantity + 1 } : item
         );
       }
       return [...prev, { ...product, quantity: 1 }];
     });
   }, []);
 
-  const updateQuantity = useCallback((id, newQuantity) => {
+  // Lines are identified by product + colour (see lib/cart.js cartKey).
+  // Quantity is capped at the stock known when the item was added.
+  const updateQuantity = useCallback((key, newQuantity) => {
     if (newQuantity < 1) return;
     setCartItems((prev) =>
-      prev.map((item) =>
-        item.product_id === id ? { ...item, quantity: newQuantity } : item
-      )
+      prev.map((item) => {
+        if (cartKey(item) !== key) return item;
+        const stock = Number(item.stock_quantity);
+        const quantity = stock > 0 ? Math.min(newQuantity, stock) : newQuantity;
+        return { ...item, quantity };
+      })
     );
   }, []);
 
-  const removeFromCart = useCallback((id) => {
-    setCartItems((prev) => prev.filter((item) => item.product_id !== id));
+  const removeFromCart = useCallback((key) => {
+    setCartItems((prev) => prev.filter((item) => cartKey(item) !== key));
   }, []);
 
   // Keep the same array when the cart is already empty, so no re-render

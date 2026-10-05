@@ -97,6 +97,7 @@ describe('Sprint 3 inventory adjustment API', () => {
     expect(models.InventoryAdjustment.create).toHaveBeenCalledWith(
       {
         product_id: 10,
+        variant_id: null, // product without colours
         admin_id: 99,
         old_quantity: 5,
         new_quantity: 12,

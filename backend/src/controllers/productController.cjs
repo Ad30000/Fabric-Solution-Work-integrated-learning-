@@ -1,6 +1,11 @@
 const { Op } = require('sequelize')
-const { Product, Category } = require('../models/index.cjs')
+const { Product, Category, ProductVariant } = require('../models/index.cjs')
 const { uploadImage } = require('../services/cloudinaryService.cjs')
+const {
+  parseVariantsInput,
+  saveVariants,
+  ACTIVE_VARIANTS_INCLUDE,
+} = require('../services/variantService.cjs')
 
 // Forms send multipart/form-data (so an image file can be attached), which
 // turns every value into a string - convert them back before saving.
@@ -11,15 +16,46 @@ const toIntOrNull = (value) =>
   value === undefined || value === null || value === '' ? null : Number.parseInt(value, 10)
 
 // The image is either an uploaded file (stored on Cloudinary) or a pasted link
+function mainImageFile(req) {
+  if (req.file) return req.file
+  return (req.files || []).find((file) => file.fieldname === 'image') || null
+}
+
 async function resolveImageUrl(req) {
-  if (req.file) {
-    const uploaded = await uploadImage(req.file.buffer)
+  const file = mainImageFile(req)
+  if (file) {
+    const uploaded = await uploadImage(file.buffer)
     return uploaded.url
   }
   if (typeof req.body.image_url === 'string') {
     return req.body.image_url.trim() || null
   }
   return undefined // not sent: leave as is
+}
+
+// Colour photos arrive as files named "variant_image_<key>"; upload them
+// and return { key: url } so saveVariants can attach them
+async function uploadVariantImages(req) {
+  const urls = {}
+  for (const file of req.files || []) {
+    const match = /^variant_image_(\w{1,20})$/.exec(file.fieldname)
+    if (match) urls[match[1]] = (await uploadImage(file.buffer)).url
+  }
+  return urls
+}
+
+// Save the product's colours (if the form sent them) and return the product
+// with its colours included
+async function applyVariants(req, product) {
+  const variants = parseVariantsInput(req.body.variants)
+  if (variants !== undefined) {
+    const uploadedUrls = await uploadVariantImages(req)
+    await Product.sequelize.transaction((t) => saveVariants(product, variants, uploadedUrls, t))
+  }
+  return Product.findByPk(product.product_id, {
+    include: [ACTIVE_VARIANTS_INCLUDE()],
+    order: [[{ model: ProductVariant, as: 'variants' }, 'sort_order', 'ASC']],
+  })
 }
 
 //Adam. E,(N/A)
@@ -80,8 +116,12 @@ const getProducts = async (req, res, next) => {
           model: Category,
           attributes: ['category_id', 'name'],
         },
+        ACTIVE_VARIANTS_INCLUDE(),
       ],
-      order: [['product_id', 'ASC']],
+      order: [
+        ['product_id', 'ASC'],
+        [{ model: ProductVariant, as: 'variants' }, 'sort_order', 'ASC'],
+      ],
     })
 
     res.json(products)
@@ -103,7 +143,9 @@ const getProductById = async (req, res, next) => {
           model: Category,
           attributes: ['category_id', 'name'],
         },
+        ACTIVE_VARIANTS_INCLUDE(),
       ],
+      order: [[{ model: ProductVariant, as: 'variants' }, 'sort_order', 'ASC']],
     })
 
     if (!product) {
@@ -129,6 +171,7 @@ const createProduct = async (req, res, next) => {
       })
     }
 
+    parseVariantsInput(req.body.variants) // check colours before saving anything
     const image_url = (await resolveImageUrl(req)) ?? null
     const salePrice = toNumberOrNull(req.body.sale_price)
 
@@ -146,7 +189,7 @@ const createProduct = async (req, res, next) => {
       is_active: true,
     })
 
-    res.status(201).json(product)
+    res.status(201).json(req.body.variants !== undefined ? await applyVariants(req, product) : product)
   } catch (error) {
     next(error)
   }
@@ -188,12 +231,13 @@ const updateProduct = async (req, res, next) => {
       } else product[field] = value
     })
 
+    parseVariantsInput(req.body.variants) // check colours before saving anything
     const image_url = await resolveImageUrl(req)
     if (image_url !== undefined) product.image_url = image_url
 
     await product.save()
 
-    res.json(product)
+    res.json(req.body.variants !== undefined ? await applyVariants(req, product) : product)
   } catch (error) {
     next(error)
   }
