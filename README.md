@@ -428,4 +428,442 @@ Every change is logged with the admin, the old and new quantity, and the time.
 ---
 
 ## References
+## References
 
+Every source below is also cited at the bottom of the file(s) where it was used, in the same format. All links were checked in October 2026. Versions are the ones this project uses (from `package.json`); `(N/A)` means the page shows no publication date or version.
+
+### Frontend: React and React Router
+
+```text
+Title: useState – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/reference/react/useState
+
+Title: useEffect – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/reference/react/useEffect
+
+Title: useCallback – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/reference/react/useCallback
+
+Title: useMemo – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/reference/react/useMemo
+
+Title: createContext – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/reference/react/createContext
+
+Title: You Might Not Need an Effect – React
+Author: Meta Platforms, Inc.
+Date: (N/A)
+Version: React 19.2.7
+Availability: https://react.dev/learn/you-might-not-need-an-effect
+
+Title: useLocation | React Router
+Author: React Router (Remix)
+Date: (N/A)
+Version: react-router-dom 7.18.4
+Availability: https://reactrouter.com/api/hooks/useLocation
+
+Title: useSearchParams | React Router
+Author: React Router (Remix)
+Date: (N/A)
+Version: react-router-dom 7.18.4
+Availability: https://reactrouter.com/api/hooks/useSearchParams
+
+Title: Navigate | React Router
+Author: React Router (Remix)
+Date: (N/A)
+Version: react-router-dom 7.18.4
+Availability: https://reactrouter.com/api/components/Navigate
+
+Title: NavLink | React Router
+Author: React Router (Remix)
+Date: (N/A)
+Version: react-router-dom 7.18.4
+Availability: https://reactrouter.com/api/components/NavLink
+```
+
+### Backend: Express, Sequelize and uploads
+
+```text
+Title: Express Object (express.raw) · Express.js 5.x
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Express 5.2.1
+Availability: https://expressjs.com/en/5x/api/express/#expressraw
+
+Title: Error Handling · Express.js
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Express 5.2.1
+Availability: https://expressjs.com/en/5x/guide/error-handling/
+
+Title: express-rate-limit
+Author: Nathan Friedly and contributors
+Date: (N/A)
+Version: 8.7.0
+Availability: https://github.com/express-rate-limit/express-rate-limit
+
+Title: Configuration (keyGenerator, ipKeyGenerator)
+Author: express-rate-limit
+Date: (N/A)
+Version: 8.7.0
+Availability: https://express-rate-limit.mintlify.app/reference/configuration
+
+Title: Migrations | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8 / sequelize-cli 6.6.5
+Availability: https://sequelize.org/docs/v6/other-topics/migrations/
+
+Title: Query Interface | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/other-topics/query-interface/
+
+Title: Associations | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/core-concepts/assocs/
+
+Title: Model Querying - Basics | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/
+
+Title: Eager Loading | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/
+
+Title: Transactions | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/other-topics/transactions/
+
+Title: Multer: Node.js middleware for handling multipart/form-data
+Author: Express.js (expressjs/multer contributors)
+Date: (N/A)
+Version: 2.4.0
+Availability: https://github.com/expressjs/multer
+
+Title: node.bcrypt.js
+Author: kelektiv and contributors
+Date: (N/A)
+Version: bcrypt 6.0.0
+Availability: https://github.com/kelektiv/node.bcrypt.js
+```
+
+### Payments, images and webhooks
+
+```text
+Title: Accepting a payment
+Author: Yoco
+Date: (N/A)
+Version: Yoco Checkout API
+Availability: https://developer.yoco.com/guides/online-payments
+
+Title: Listen for events
+Author: Yoco
+Date: (N/A)
+Version: Yoco Online Payments API
+Availability: https://developer.yoco.com/guides/online-payments/webhooks/listen-for-events
+
+Title: Verifying the events
+Author: Yoco
+Date: (N/A)
+Version: Yoco Online Payments API
+Availability: https://developer.yoco.com/guides/online-payments/webhooks/verifying-the-events
+
+Title: Standard Webhooks specification
+Author: Standard Webhooks
+Date: (N/A)
+Version: 1.0.0
+Availability: https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md
+
+Title: Crypto: crypto.createHmac(algorithm, key[, options]) | Node.js Documentation
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Node.js 20
+Availability: https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options
+
+Title: Crypto: crypto.timingSafeEqual(a, b) | Node.js Documentation
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Node.js 20
+Availability: https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b
+
+Title: Crypto: crypto.randomInt([min, ]max[, callback]) | Node.js Documentation
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Node.js 20
+Availability: https://nodejs.org/api/crypto.html#cryptorandomintmin-max-callback
+
+Title: Node.js image and video upload | Documentation
+Author: Cloudinary
+Date: (N/A)
+Version: cloudinary 2.11.0
+Availability: https://cloudinary.com/documentation/node_image_and_video_upload
+
+Title: cloudinary_npm (Cloudinary Node.js SDK)
+Author: Cloudinary
+Date: (N/A)
+Version: 2.11.0
+Availability: https://github.com/cloudinary/cloudinary_npm
+```
+
+### Web platform (MDN)
+
+```text
+Title: Using the Fetch API - Web APIs | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+
+Title: FormData - Web APIs | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/API/FormData
+
+Title: URL: createObjectURL() static method - Web APIs | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/API/URL/createObjectURL_static
+
+Title: Window: localStorage property - Web APIs | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
+
+Title: Cache-Control header - HTTP | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+
+Title: <input type="color"> - HTML | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/color
+```
+
+### Analytics, SEO and sharing
+
+```text
+Title: Set up consent mode on websites
+Author: Google
+Date: (N/A)
+Version: Google Analytics 4 (gtag.js)
+Availability: https://developers.google.com/tag-platform/security/guides/consent
+
+Title: Manage privacy settings (Turn off Google Analytics)
+Author: Google
+Date: (N/A)
+Version: Google Analytics 4 (gtag.js)
+Availability: https://developers.google.com/tag-platform/security/guides/privacy
+
+Title: Measure single-page applications
+Author: Google
+Date: (N/A)
+Version: Google Analytics 4 (gtag.js)
+Availability: https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications
+
+Title: Recommended events
+Author: Google
+Date: (N/A)
+Version: Google Analytics 4
+Availability: https://developers.google.com/analytics/devguides/collection/ga4/reference/events
+
+Title: sitemaps.org - Protocol
+Author: sitemaps.org
+Date: 21 November 2016
+Version: Sitemap protocol 0.9
+Availability: https://www.sitemaps.org/protocol.html
+
+Title: How to write and submit a robots.txt file
+Author: Google Search Central
+Date: (N/A)
+Version: (N/A)
+Availability: https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt
+
+Title: Local business (LocalBusiness) structured data
+Author: Google Search Central
+Date: (N/A)
+Version: (N/A)
+Availability: https://developers.google.com/search/docs/appearance/structured-data/local-business
+
+Title: The Open Graph protocol
+Author: Open Graph protocol (Facebook)
+Date: (N/A)
+Version: (N/A)
+Availability: https://ogp.me/
+```
+
+### Legal and privacy (South Africa)
+
+```text
+Title: Protection of Personal Information Act 4 of 2013
+Author: Republic of South Africa
+Date: 2013
+Version: Act 4 of 2013
+Availability: https://www.gov.za/documents/protection-personal-information-act
+
+Title: Electronic Communications and Transactions Act 25 of 2002
+Author: Republic of South Africa
+Date: 2002
+Version: Act 25 of 2002
+Availability: https://www.gov.za/documents/electronic-communications-and-transactions-act
+
+Title: Consumer Protection Act 68 of 2008
+Author: Republic of South Africa
+Date: 2008
+Version: Act 68 of 2008
+Availability: https://www.gov.za/documents/consumer-protection-act
+
+Title: Information Regulator (South Africa)
+Author: Information Regulator
+Date: (N/A)
+Version: (N/A)
+Availability: https://inforegulator.org.za/
+```
+
+### Security and accessibility
+
+```text
+Title: Authentication - OWASP Cheat Sheet Series
+Author: OWASP Foundation
+Date: (N/A)
+Version: (N/A)
+Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+
+Title: Blocking Brute Force Attacks
+Author: OWASP Foundation
+Date: (N/A)
+Version: (N/A)
+Availability: https://community.owasp.org/controls/Blocking_Brute_Force_Attacks
+
+Title: Dialog (Modal) Pattern | APG | WAI | W3C
+Author: W3C Web Accessibility Initiative
+Date: (N/A)
+Version: (N/A)
+Availability: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+```
+
+### Styling, icons, build and hosting
+
+```text
+Title: Responsive design - Core concepts - Tailwind CSS
+Author: Tailwind Labs Inc.
+Date: (N/A)
+Version: Tailwind CSS 4.3.3
+Availability: https://tailwindcss.com/docs/responsive-design
+
+Title: Lucide for React
+Author: Lucide
+Date: (N/A)
+Version: lucide-react 1.48.0
+Availability: https://lucide.dev/guide/packages/lucide-react
+
+Title: Server Options (server.proxy) | Vite
+Author: Vite (VoidZero Inc. and contributors)
+Date: (N/A)
+Version: Vite 8.1.1
+Availability: https://vite.dev/config/server-options
+
+Title: Static Site Redirects and Rewrites – Render Docs
+Author: Render
+Date: (N/A)
+Version: (N/A)
+Availability: https://render.com/docs/redirects-rewrites
+```
+
+### Testing
+
+```text
+Title: Mock Functions · Jest
+Author: OpenJS Foundation
+Date: (N/A)
+Version: Jest 30.4.2
+Availability: https://jestjs.io/docs/mock-functions
+
+Title: supertest
+Author: Forward Email (ladjs) and contributors
+Date: (N/A)
+Version: 7.2.2
+Availability: https://github.com/forwardemail/supertest
+
+Title: Vi | Vitest
+Author: Vitest contributors
+Date: (N/A)
+Version: vitest 5.0.3
+Availability: https://vitest.dev/api/vi.html
+
+Title: Introduction | Testing Library (user-event)
+Author: Testing Library
+Date: (N/A)
+Version: @testing-library/user-event 14.6.7
+Availability: https://testing-library.com/docs/user-event/intro
+```
+
+### Earlier sprints (Sprints 0–3)
+
+```text
+Title: Hello-INSY7314
+Author: Adam. E
+Date: (N/A)
+Version: 1
+Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git
+
+Title: Model Querying - Basics | Sequelize
+Author: Sequelize
+Date: (N/A)
+Version: Sequelize 6.37.8
+Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/
+
+Title: Env Variables and Modes | Vite
+Author: Vite (VoidZero Inc. and contributors)
+Date: (N/A)
+Version: Vite 8.1.1
+Availability: https://vite.dev/guide/env-and-mode
+
+Title: Web Storage API - Web APIs | MDN
+Author: MDN contributors
+Date: (N/A)
+Version: (N/A)
+Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
+
+Title: Node.js image and video upload | Documentation
+Author: Cloudinary
+Date: (N/A)
+Version: cloudinary 2.11.0
+Availability: https://cloudinary.com/documentation/node_image_and_video_upload
+
+Title: License | Unsplash
+Author: Unsplash
+Date: (N/A)
+Version: (N/A)
+Availability: https://unsplash.com/license
+```
