@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import usePageTitle from '../lib/usePageTitle'
 import { useAdminAuth } from '../context/AdminAuthContext'
 import { LOGO } from '../lib/siteConfig'
@@ -12,6 +12,13 @@ const AdminLogin = () => {
   const [isLockedOut, setIsLockedOut] = useState(false);
   const navigate = useNavigate();
   const auth = useAdminAuth();
+  const location = useLocation();
+  // Sent here because the session expired: return to that page after login
+  const returnTo =
+    typeof location.state?.from === 'string' && location.state.from.startsWith('/admin/')
+      ? location.state.from
+      : '/admin/dashboard';
+  const expired = Boolean(location.state?.expired);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,7 +38,7 @@ const AdminLogin = () => {
       if (response.ok) {
         // Tell the rest of the site (store header, admin pages) we're signed in
         await auth?.checkSession?.();
-        navigate('/admin/dashboard');
+        navigate(returnTo, { replace: true });
       } else if (response.status === 429) {
         setIsLockedOut(true);
         setError('Too many failed attempts. Please try again later.');
@@ -45,7 +52,7 @@ const AdminLogin = () => {
 
   // Already signed in (e.g. coming back from "View Store"): skip the form
   if (auth?.isAuthenticated && !auth?.isLoading) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to={returnTo} replace />;
   }
 
   return (
@@ -66,6 +73,12 @@ const AdminLogin = () => {
         {/* Title */}
         <h2 className="mb-1 text-center text-2xl font-bold text-gray-900">Admin Login</h2>
         <p className="mb-6 text-center text-sm text-gray-500">KZN Fasteners & Fabrics</p>
+
+        {expired && !error && (
+          <div role="status" className="mb-4 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+            Your admin session has ended. Please log in again to continue.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-4">

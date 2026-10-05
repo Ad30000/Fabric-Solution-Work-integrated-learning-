@@ -27,11 +27,16 @@ export const AdminAuthProvider = ({ children }) => {
           const data = await res.json();
           setAdminUser(data.user);
           setIsAuthenticated(true);
-        } else {
-          setIsAuthenticated(false);
+          return true;
         }
-      } catch {
+        // 401/403: the session has expired or was never there
+        setAdminUser(null);
         setIsAuthenticated(false);
+        return false;
+      } catch {
+        // Network hiccup (e.g. the free API waking up): keep the current
+        // state rather than logging the admin out
+        return null;
       } finally {
         setIsLoading(false);
       }

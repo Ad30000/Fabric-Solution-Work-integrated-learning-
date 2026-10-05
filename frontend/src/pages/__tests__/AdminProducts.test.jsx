@@ -130,6 +130,30 @@ describe('Admin product form', () => {
     expect(screen.getByText('Two colours have the same name.')).toBeInTheDocument()
     expect(saved).toBeNull()
   })
+
+  test('if the session expired, the form stays open with a clear message', async () => {
+    const user = userEvent.setup()
+    vi.mocked(globalThis.fetch).mockImplementation(async (url, options = {}) => {
+      if (url === '/api/categories') return json([{ category_id: 3, name: 'Genuine Leather' }])
+      if (options.method === 'POST') return json({ message: 'Authentication required' }, 401)
+      return json([])
+    })
+    const { container } = render(
+      <MemoryRouter>
+        <AdminProducts />
+      </MemoryRouter>
+    )
+    await user.click(await screen.findByRole('button', { name: /Add Product/ }))
+    const [nameInput] = container.querySelectorAll('form input[type="text"]')
+    await user.type(nameInput, 'Velvet')
+    await user.selectOptions(await screen.findByLabelText('Category'), await screen.findByRole('option', { name: 'Genuine Leather' }))
+    await user.type(container.querySelector('form textarea'), 'Soft velvet')
+    await user.type(container.querySelector('form input[step="0.01"]'), '5')
+    await user.click(screen.getAllByRole('button', { name: 'Add Product' }).at(-1))
+
+    expect(await screen.findByText(/Your admin session has expired/)).toBeInTheDocument()
+    expect(nameInput).toHaveValue('Velvet') // nothing lost
+  })
 })
 
 // References (Sprint 4 updates)

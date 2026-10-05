@@ -2,7 +2,7 @@
 // Shared sidebar + top bar for every admin page. On phones and tablets the
 // sidebar becomes a slide-out menu opened from the hamburger button.
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, Navigate, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
   Boxes,
@@ -71,11 +71,51 @@ function useAdminLogout() {
   }
 }
 
+// How often to renew the session while the admin is actively working, and
+// how recent "active" has to be (so an idle tab still times out after 1 hour)
+const RENEW_EVERY_MS = 5 * 60 * 1000
+const ACTIVE_WITHIN_MS = 10 * 60 * 1000
+
+// Renews the admin session while the admin is using the page, and re-checks
+// it when they come back to the tab
+function useKeepSessionAlive(auth) {
+  const checkSession = auth?.checkSession
+  useEffect(() => {
+    if (!checkSession) return undefined
+    let lastActive = Date.now()
+    const markActive = () => {
+      lastActive = Date.now()
+    }
+    const onReturn = () => {
+      if (document.visibilityState === 'visible') checkSession()
+    }
+    const timer = window.setInterval(() => {
+      if (Date.now() - lastActive < ACTIVE_WITHIN_MS) checkSession()
+    }, RENEW_EVERY_MS)
+
+    const activity = ['pointerdown', 'keydown']
+    activity.forEach((type) => window.addEventListener(type, markActive))
+    document.addEventListener('visibilitychange', onReturn)
+    return () => {
+      window.clearInterval(timer)
+      activity.forEach((type) => window.removeEventListener(type, markActive))
+      document.removeEventListener('visibilitychange', onReturn)
+    }
+    // checkSession is recreated by the provider on every render; the latest
+    // one is fine to keep using
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(checkSession)])
+}
+
 export default function AdminLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const logout = useAdminLogout()
-  const adminEmail = useAdminAuth()?.adminUser?.email
+  const auth = useAdminAuth()
+  const location = useLocation()
+  const adminEmail = auth?.adminUser?.email
   const closeMenu = () => setMenuOpen(false)
+
+  useKeepSessionAlive(auth)
 
   // While the mobile menu is open: Escape closes it and the page behind
   // doesn't scroll
@@ -95,6 +135,17 @@ export default function AdminLayout({ children }) {
 
   const buttonClass =
     'flex items-center gap-2 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:px-4'
+
+  // Not signed in (or the session ran out): go to login, then come back here
+  if (auth && !auth.isLoading && !auth.isAuthenticated) {
+    return (
+      <Navigate
+        to="/admin/login"
+        replace
+        state={{ from: location.pathname + location.search, expired: true }}
+      />
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-[#f9fafb]">

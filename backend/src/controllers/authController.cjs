@@ -2,6 +2,31 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { User } = require('../models/index.cjs')
 
+// Admin sessions last 1 hour of inactivity: login issues the cookie and every
+// successful GET /api/admin/me (called while the admin is active) renews it.
+const SESSION_MS = 60 * 60 * 1000
+
+function issueSession(res, user) {
+  const token = jwt.sign(
+    {
+      user_id: user.user_id,
+      role: user.role,
+      email: user.email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: '1h',
+    }
+  )
+
+  res.cookie('token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+    maxAge: SESSION_MS,
+  })
+}
+
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body || {}
@@ -44,24 +69,7 @@ const login = async (req, res, next) => {
       })
     }
 
-    const token = jwt.sign(
-      {
-        user_id: user.user_id,
-        role: user.role,
-        email: user.email,
-      },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: '1h',
-      }
-    )
-
-    res.cookie('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 60 * 60 * 1000,
-    })
+    issueSession(res, user)
 
     return res.json({
       message: 'Login successful',
@@ -110,6 +118,8 @@ const me = async (req, res) => {
       return res.status(401).json({ message: 'User not found' })
     }
 
+    // Sliding session: an active admin stays signed in
+    issueSession(res, user)
     return res.json({ user })
   } catch {
     return res.status(401).json({ message: 'Invalid token' })

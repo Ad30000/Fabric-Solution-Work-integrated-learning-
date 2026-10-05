@@ -62,6 +62,13 @@ const AdminProducts = () => {
       body: formData,
     });
 
+    if (res.status === 401 || res.status === 403) {
+      // Keep the form (and photos) open so nothing has to be re-entered
+      throw new Error(
+        'Your admin session has expired. Log in again in a new tab (Admin Login), then come back and click Save again - your changes are still here.'
+      );
+    }
+
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       const detail = Array.isArray(err.errors) ? `: ${err.errors.join(', ')}` : '';
