@@ -1,5 +1,5 @@
 // src/context/CartContext.jsx
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
 
 const CartContext = createContext();
 
@@ -36,7 +36,12 @@ export const CartProvider = ({ children }) => {
     return () => window.removeEventListener('cartUpdated', syncFromStorage);
   }, []);
 
-  const addToCart = (product) => {
+  // The functions below are wrapped in useCallback so they keep the same
+  // identity between renders. Pages call them from useEffect (e.g. the order
+  // confirmation page empties the cart); a new function every render made
+  // that effect run in an endless loop, freezing the page so links changed
+  // the URL but nothing loaded until a refresh.
+  const addToCart = useCallback((product) => {
     setCartItems((prev) => {
       const existing = prev.find((item) => item.product_id === product.product_id);
       if (existing) {
@@ -48,22 +53,26 @@ export const CartProvider = ({ children }) => {
       }
       return [...prev, { ...product, quantity: 1 }];
     });
-  };
+  }, []);
 
-  const updateQuantity = (id, newQuantity) => {
+  const updateQuantity = useCallback((id, newQuantity) => {
     if (newQuantity < 1) return;
     setCartItems((prev) =>
       prev.map((item) =>
         item.product_id === id ? { ...item, quantity: newQuantity } : item
       )
     );
-  };
+  }, []);
 
-  const removeFromCart = (id) => {
+  const removeFromCart = useCallback((id) => {
     setCartItems((prev) => prev.filter((item) => item.product_id !== id));
-  };
+  }, []);
 
-  const clearCart = () => setCartItems([]);
+  // Keep the same array when the cart is already empty, so no re-render
+  const clearCart = useCallback(
+    () => setCartItems((prev) => (prev.length === 0 ? prev : [])),
+    []
+  );
 
   const cartTotals = useMemo(() => {
     const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -74,17 +83,20 @@ export const CartProvider = ({ children }) => {
     return { totalItems, subtotal, total: subtotal };
   }, [cartItems]);
 
+  const value = useMemo(
+    () => ({
+      cartItems,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      ...cartTotals,
+    }),
+    [cartItems, addToCart, updateQuantity, removeFromCart, clearCart, cartTotals]
+  );
+
   return (
-    <CartContext.Provider
-      value={{
-        cartItems,
-        addToCart,
-        updateQuantity,
-        removeFromCart,
-        clearCart,
-        ...cartTotals,
-      }}
-    >
+    <CartContext.Provider value={value}>
       {children}
     </CartContext.Provider>
   );

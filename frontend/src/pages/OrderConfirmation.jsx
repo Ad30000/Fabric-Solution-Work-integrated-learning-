@@ -12,7 +12,8 @@ export default function OrderConfirmation() {
   const orderId = searchParams.get('order');
   const { clearCart } = useCart();
 
-   useEffect(() => {
+  // Empty the cart once when the customer returns from Yoco
+  useEffect(() => {
     clearCart();
   }, [clearCart]);
 
