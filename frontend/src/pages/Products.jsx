@@ -10,6 +10,7 @@ import {
 import { getProducts } from '../api/products'
 import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import usePageTitle from '../lib/usePageTitle'
+import { isOnSale } from '../lib/pricing'
 import { addToStoredCart, hasColours, productColours } from '../lib/cart'
 import ColourDot from '../components/ColourDot'
 
@@ -44,7 +45,7 @@ const CATEGORY_ALIASES = {
 }
 
 function getDisplayPrice(product) {
-  return product.on_sale && product.sale_price
+  return isOnSale(product)
     ? Number(product.sale_price)
     : Number(product.price)
 }
@@ -141,7 +142,7 @@ function ProductCard({
 
         {/* Sale badge */}
         <div className="absolute left-2 top-2">
-          {product.on_sale && (
+          {isOnSale(product) && (
             <span className="rounded-md bg-red-600 px-2 py-1 text-xs font-medium text-white">
               SALE
             </span>
@@ -221,7 +222,7 @@ function ProductCard({
 
         {/* Price */}
         <div className="mb-2">
-          {product.on_sale && product.sale_price ? (
+          {isOnSale(product) ? (
             <div className="flex flex-wrap items-baseline gap-2">
               <span className="text-xl font-bold text-red-600">
                 R{Number(product.sale_price).toFixed(2)}

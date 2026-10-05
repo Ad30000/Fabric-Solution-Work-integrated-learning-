@@ -1,6 +1,8 @@
 // src/lib/cart.js
 // Shared cart helpers. A cart line is one product in one colour, so the same
 // fabric in Navy and in Red are two separate lines.
+import { effectivePrice, isOnSale } from './pricing'
+
 export const CART_KEY = 'kzn_cart'
 
 export const cartKey = (item) => `${item.product_id}:${item.variant_id || 0}`
@@ -35,7 +37,8 @@ export function addToStoredCart(product, quantity = 1, variant = null) {
     color_name: variant?.color_name || null,
     color_hex: variant?.color_hex || null,
     name: product.name,
-    price: product.price,
+    price: effectivePrice(product), // sale price when on sale
+    original_price: isOnSale(product) ? Number(product.price) : null,
     image_url: variant?.image_url || product.image_url || null,
     category: product.Category?.name || product.category || null,
     stock_quantity: stock,

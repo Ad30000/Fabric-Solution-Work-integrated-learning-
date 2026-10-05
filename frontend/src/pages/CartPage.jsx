@@ -94,6 +94,9 @@ export default function CartPage() {
                       R{lineTotal.toFixed(2)}
                     </p>
                     <p className="text-xs text-gray-400">
+                      {item.original_price ? (
+                        <span className="mr-1 line-through">R{Number(item.original_price).toFixed(2)}</span>
+                      ) : null}
                       R{Number(item.price).toFixed(2)} each
                     </p>
                   </div>

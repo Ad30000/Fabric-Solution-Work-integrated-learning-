@@ -14,6 +14,7 @@ const {
   activeVariantsByProduct,
   resolveLineVariant,
 } = require('../services/variantService.cjs')
+const { effectivePrice } = require('../services/pricing.cjs')
 
 // Same product + same colour is merged; different colours stay separate lines
 function normaliseItems(items) {
@@ -299,13 +300,13 @@ const convertQuote = async (req, res, next) => {
 
     // Spread the quoted total across items in proportion to catalogue price
     const catalogueTotal = quoteItems.reduce(
-      (sum, item) => sum + Number(item.Product.price) * Number(item.quantity),
+      (sum, item) => sum + effectivePrice(item.Product) * Number(item.quantity),
       0
     )
     const quotedTotal = Number(quote.admin_price)
 
     const orderItems = quoteItems.map((item) => {
-      const catalogueUnitPrice = Number(item.Product.price)
+      const catalogueUnitPrice = effectivePrice(item.Product)
       const proportionalUnitPrice =
         catalogueTotal > 0
           ? (quotedTotal * catalogueUnitPrice) / catalogueTotal

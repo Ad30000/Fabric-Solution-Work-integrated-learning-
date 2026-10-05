@@ -9,6 +9,7 @@ import {
 import { getProduct, getProducts } from '../api/products'
 import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import usePageTitle from '../lib/usePageTitle'
+import { isOnSale } from '../lib/pricing'
 import { addToStoredCart, productColours } from '../lib/cart'
 import ColourDot from '../components/ColourDot'
 
@@ -131,7 +132,7 @@ export default function ProductDetail() {
   }
 
   const displayPrice =
-    product.on_sale && product.sale_price
+    isOnSale(product)
       ? Number(product.sale_price)
       : Number(product.price)
 
@@ -195,7 +196,7 @@ export default function ProductDetail() {
               />
             </div>
 
-            {product.on_sale && (
+            {isOnSale(product) && (
               <span className="absolute left-4 top-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white">
                 SALE
               </span>
@@ -214,7 +215,7 @@ export default function ProductDetail() {
 
             {/* Price */}
             <div className="mt-5">
-              {product.on_sale && product.sale_price ? (
+              {isOnSale(product) ? (
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="text-4xl font-bold text-red-600">
                     R{displayPrice.toFixed(2)}
@@ -447,8 +448,7 @@ export default function ProductDetail() {
     <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {relatedProducts.slice(0, 3).map((relatedProduct) => {
         const relatedPrice =
-          relatedProduct.on_sale &&
-          relatedProduct.sale_price
+          isOnSale(relatedProduct)
             ? Number(relatedProduct.sale_price)
             : Number(relatedProduct.price)
 
@@ -479,8 +479,7 @@ export default function ProductDetail() {
               </h3>
 
               <div className="mt-5">
-                {relatedProduct.on_sale &&
-                relatedProduct.sale_price ? (
+                {isOnSale(relatedProduct) ? (
                   <div className="flex items-baseline gap-3">
                     <span className="text-[27px] font-medium leading-none text-red-600">
                       R{relatedPrice.toFixed(2)}

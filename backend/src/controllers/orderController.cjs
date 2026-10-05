@@ -6,6 +6,7 @@ const {
 } = require('../models/index.cjs')
 const { trackingStage } = require('../services/orderStatus.cjs')
 const yocoService = require('../services/yocoService.cjs')
+const { effectivePrice } = require('../services/pricing.cjs')
 const {
   activeVariantsByProduct,
   resolveLineVariant,
@@ -69,7 +70,7 @@ const createOrder = async (req, res, next) => {
         })
       }
 
-      const unitPrice = Number(product.price) // ← server-side truth
+      const unitPrice = effectivePrice(product) // ← server-side truth (sale price if on sale)
       total += unitPrice * quantity
       orderItemsPayload.push({
         product_id: product.product_id,
