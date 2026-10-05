@@ -264,3 +264,29 @@ export default function Privacy() {
     />
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act
+//
+// Title: Electronic Communications and Transactions Act 25 of 2002
+// Author: Republic of South Africa
+// Date: 2002
+// Version: Act 25 of 2002
+// Availability: https://www.gov.za/documents/electronic-communications-and-transactions-act
+//
+// Title: Information Regulator (South Africa)
+// Author: Information Regulator
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://inforegulator.org.za/
+//
+// Title: Manage privacy settings (Turn off Google Analytics)
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/tag-platform/security/guides/privacy

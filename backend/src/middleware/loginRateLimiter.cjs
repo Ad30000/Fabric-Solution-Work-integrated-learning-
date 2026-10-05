@@ -55,3 +55,29 @@ module.exports = {
 // Date: (N/A)
 // Version: 1
 // Availability: https://github.com/INSY7314-2026-EMDBN/Hello-INSY7314.git
+
+// References (Sprint 4 updates)
+//
+// Title: express-rate-limit
+// Author: Nathan Friedly and contributors
+// Date: (N/A)
+// Version: 8.7.0
+// Availability: https://github.com/express-rate-limit/express-rate-limit
+//
+// Title: Configuration (keyGenerator, ipKeyGenerator)
+// Author: express-rate-limit
+// Date: (N/A)
+// Version: 8.7.0
+// Availability: https://express-rate-limit.mintlify.app/reference/configuration
+//
+// Title: Blocking Brute Force Attacks
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://community.owasp.org/controls/Blocking_Brute_Force_Attacks
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html

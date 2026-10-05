@@ -6,6 +6,11 @@ const {
 } = require('../models/index.cjs')
 const { trackingStage } = require('../services/orderStatus.cjs')
 const yocoService = require('../services/yocoService.cjs')
+const { effectivePrice } = require('../services/pricing.cjs')
+const {
+  activeVariantsByProduct,
+  resolveLineVariant,
+} = require('../services/variantService.cjs')
 
 const createOrder = async (req, res, next) => {
   try {
@@ -21,10 +26,10 @@ const createOrder = async (req, res, next) => {
       return res.status(400).json({ message: 'Delivery address is required' })
     }
 
-    // 1) Fetch all products in one query
-    const productIds = items.map((i) => i.product_id)
+    // 1) Fetch all products (and their colours) in one go
+    const productIds = [...new Set(items.map((i) => Number(i.product_id)))]
     const products = await Product.findAll({
-      where: { product_id: productIds },
+      where: { product_id: productIds, is_active: true },
     })
 
     if (products.length !== productIds.length) {
@@ -32,26 +37,49 @@ const createOrder = async (req, res, next) => {
     }
 
     const productMap = new Map(products.map((p) => [p.product_id, p]))
+    const variantsMap = await activeVariantsByProduct(productIds)
 
-    // 2) Build order items with SNAPSHOT pricing from DB (not client)
-    let total = 0
-    const orderItemsPayload = items.map((item) => {
-      const product = productMap.get(item.product_id)
-      const unitPrice = Number(product.price) // ← server-side truth
+    // 2) Build order items with SNAPSHOT pricing from DB (not client).
+    //    The same product in two colours is two lines; the same colour twice
+    //    is merged into one line.
+    const lines = new Map()
+    for (const item of items) {
+      const product = productMap.get(Number(item.product_id))
       const qty = Number(item.quantity)
+      if (!Number.isInteger(qty) || qty < 1) {
+        return res.status(400).json({ message: 'Invalid quantity' })
+      }
+      const { variant, color_name } = resolveLineVariant(product, item.variant_id, variantsMap)
+      const key = `${product.product_id}:${variant?.variant_id || 0}`
+      const line = lines.get(key) || { product, variant, color_name, quantity: 0 }
+      line.quantity += qty
+      lines.set(key, line)
+    }
 
-      if (qty < 1) {
-        throw new Error('Invalid quantity')
+    let total = 0
+    const orderItemsPayload = []
+    for (const { product, variant, color_name, quantity } of lines.values()) {
+      // Friendly check now; the real, race-safe check happens on payment
+      const available = Number(variant ? variant.stock_quantity : product.stock_quantity)
+      if (quantity > available) {
+        const label = color_name ? `${product.name} (${color_name})` : product.name
+        return res.status(409).json({
+          message: available > 0
+            ? `Only ${available} of ${label} left in stock. Please lower the quantity.`
+            : `${label} is out of stock. Please remove it from your cart.`,
+        })
       }
 
-      total += unitPrice * qty
-
-      return {
+      const unitPrice = effectivePrice(product) // ← server-side truth (sale price if on sale)
+      total += unitPrice * quantity
+      orderItemsPayload.push({
         product_id: product.product_id,
-        quantity: qty,
+        variant_id: variant?.variant_id || null,
+        color_name,
+        quantity,
         unit_price: unitPrice, // ← snapshot at time of purchase
-      }
-    })
+      })
+    }
 
     // 3) Create order in a transaction
     const sequelize = Order.sequelize
@@ -162,7 +190,7 @@ const trackOrder = async (req, res, next) => {
         },
         {
           model: OrderItem,
-          attributes: ['item_id', 'quantity', 'unit_price'],
+          attributes: ['item_id', 'quantity', 'unit_price', 'color_name'],
           include: [{
             model: Product,
             attributes: ['product_id', 'name', 'image_url', 'price'],
@@ -199,6 +227,7 @@ const trackOrder = async (req, res, next) => {
         item_id: item.item_id,
         quantity: item.quantity,
         unit_price: Number(item.unit_price),
+        color_name: item.color_name || null,
         product: item.Product ? {
           product_id: item.Product.product_id,
           name: item.Product.name,
@@ -213,3 +242,29 @@ const trackOrder = async (req, res, next) => {
 }
 
 module.exports = { createOrder, trackOrder, TRACKING_NOT_FOUND }
+
+// References (Sprint 4 updates)
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/
+//
+// Title: Accepting a payment
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Checkout API
+// Availability: https://developer.yoco.com/guides/online-payments
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html

@@ -228,3 +228,23 @@ export default function Terms() {
     />
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Electronic Communications and Transactions Act 25 of 2002
+// Author: Republic of South Africa
+// Date: 2002
+// Version: Act 25 of 2002
+// Availability: https://www.gov.za/documents/electronic-communications-and-transactions-act
+//
+// Title: Consumer Protection Act 68 of 2008
+// Author: Republic of South Africa
+// Date: 2008
+// Version: Act 68 of 2008
+// Availability: https://www.gov.za/documents/consumer-protection-act
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act

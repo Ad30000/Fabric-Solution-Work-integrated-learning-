@@ -116,3 +116,11 @@ run().catch((error) => {
   console.error(error.message)
   process.exitCode = 1
 })
+
+// References (Sprint 4 updates)
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

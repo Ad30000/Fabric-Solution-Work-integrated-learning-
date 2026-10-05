@@ -10,6 +10,7 @@ module.exports = (sequelize) => {
         autoIncrement: true,
       },
       product_id: { type: DataTypes.INTEGER, allowNull: false },
+      variant_id: { type: DataTypes.INTEGER, allowNull: true },
       admin_id: { type: DataTypes.INTEGER, allowNull: false },
       old_quantity: { type: DataTypes.INTEGER, allowNull: false },
       new_quantity: { type: DataTypes.INTEGER, allowNull: false },
@@ -25,6 +26,7 @@ module.exports = (sequelize) => {
 
   InventoryAdjustment.associate = (models) => {
     InventoryAdjustment.belongsTo(models.Product, { foreignKey: 'product_id' })
+    InventoryAdjustment.belongsTo(models.ProductVariant, { foreignKey: 'variant_id', as: 'variant' })
     InventoryAdjustment.belongsTo(models.User, {
       foreignKey: 'admin_id',
       as: 'Admin',
@@ -33,3 +35,11 @@ module.exports = (sequelize) => {
 
   return InventoryAdjustment
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Associations | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/assocs/

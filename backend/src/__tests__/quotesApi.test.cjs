@@ -95,8 +95,9 @@ describe('Sprint 3 quote request API', () => {
     )
     expect(models.QuoteItem.bulkCreate).toHaveBeenCalledWith(
       [
-        { quote_id: 101, product_id: 1, quantity: 2 },
-        { quote_id: 101, product_id: 2, quantity: 1 },
+        // Products without colours: no colour on the line
+        { quote_id: 101, product_id: 1, quantity: 2, variant_id: null, color_name: null },
+        { quote_id: 101, product_id: 2, quantity: 1, variant_id: null, color_name: null },
       ],
       { transaction: models.__transaction }
     )

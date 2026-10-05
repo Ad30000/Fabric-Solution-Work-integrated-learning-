@@ -20,3 +20,17 @@ export default function SlowLoadingNotice({ delayMs = 5000 }) {
     </p>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect

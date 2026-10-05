@@ -70,10 +70,15 @@ export const api = {
 
   // Admin — inventory
   inventory: () => adminRequest('/admin/inventory'),
-  adjustInventory: (productId, stockQuantity, reason) =>
+  // variantId: which colour to adjust (products with colours only)
+  adjustInventory: (productId, stockQuantity, reason, variantId = null) =>
     adminRequest(`/admin/inventory/${productId}`, {
       method: 'PATCH',
-      body: json({ stock_quantity: stockQuantity, reason }),
+      body: json({
+        stock_quantity: stockQuantity,
+        reason,
+        ...(variantId ? { variant_id: variantId } : {}),
+      }),
     }),
   inventoryAudit: (productId) =>
     adminRequest(`/admin/inventory/${productId}/audit`),
@@ -81,3 +86,11 @@ export const api = {
   // Admin — payments
   payments: () => adminRequest('/admin/payments/reconciliation'),
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

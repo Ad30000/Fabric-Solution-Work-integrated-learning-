@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import usePageTitle from '../lib/usePageTitle'
+import { useAdminAuth } from '../context/AdminAuthContext'
+import { LOGO } from '../lib/siteConfig'
 
 const AdminLogin = () => {
   usePageTitle('Admin Login')
@@ -9,6 +11,14 @@ const AdminLogin = () => {
   const [error, setError] = useState('');
   const [isLockedOut, setIsLockedOut] = useState(false);
   const navigate = useNavigate();
+  const auth = useAdminAuth();
+  const location = useLocation();
+  // Sent here because the session expired: return to that page after login
+  const returnTo =
+    typeof location.state?.from === 'string' && location.state.from.startsWith('/admin/')
+      ? location.state.from
+      : '/admin/dashboard';
+  const expired = Boolean(location.state?.expired);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -26,7 +36,9 @@ const AdminLogin = () => {
       const data = await response.json();
 
       if (response.ok) {
-        navigate('/admin/dashboard');
+        // Tell the rest of the site (store header, admin pages) we're signed in
+        await auth?.checkSession?.();
+        navigate(returnTo, { replace: true });
       } else if (response.status === 429) {
         setIsLockedOut(true);
         setError('Too many failed attempts. Please try again later.');
@@ -38,22 +50,35 @@ const AdminLogin = () => {
     }
   };
 
+  // Already signed in (e.g. coming back from "View Store"): skip the form
+  if (auth?.isAuthenticated && !auth?.isLoading) {
+    return <Navigate to={returnTo} replace />;
+  }
+
   return (
     // Gray background container
     <div className="flex min-h-[calc(100vh-80px)] items-center justify-center bg-[#f9fafb] px-4 py-12">
       {/* White Card */}
       <div className="w-full max-w-md rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
         
-        {/* Lock Icon Circle */}
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-50">
-          <svg className="h-8 w-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </div>
+        {/* Logo */}
+        <img
+          src={LOGO.src}
+          alt={LOGO.alt}
+          width="206"
+          height="184"
+          className="mx-auto mb-6 h-24 w-auto rounded-lg"
+        />
 
         {/* Title */}
         <h2 className="mb-1 text-center text-2xl font-bold text-gray-900">Admin Login</h2>
         <p className="mb-6 text-center text-sm text-gray-500">KZN Fasteners & Fabrics</p>
+
+        {expired && !error && (
+          <div role="status" className="mb-4 rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800">
+            Your admin session has ended. Please log in again to continue.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
@@ -111,3 +136,17 @@ const AdminLogin = () => {
 };
 
 export default AdminLogin;
+
+// References (Sprint 4 updates)
+//
+// Title: Navigate | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/components/Navigate
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

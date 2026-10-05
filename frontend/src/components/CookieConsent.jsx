@@ -77,3 +77,35 @@ export default function CookieConsent() {
     </div>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Set up consent mode on websites
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/tag-platform/security/guides/consent
+//
+// Title: Manage privacy settings (Turn off Google Analytics)
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/tag-platform/security/guides/privacy
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect
+//
+// Title: Window: localStorage property - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act

@@ -219,6 +219,7 @@ export default function OrderTracking() {
                       )}
                       <div className="flex-1">
                         <p className="text-sm font-medium text-gray-900">{item.product?.name || 'Product'}</p>
+                        {item.color_name && <p className="text-xs text-gray-700">Colour: {item.color_name}</p>}
                         <p className="text-xs text-gray-500">Quantity: {item.quantity}</p>
                       </div>
                       <p className="text-sm font-semibold text-gray-900">
@@ -255,3 +256,23 @@ export default function OrderTracking() {
     </div>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useSearchParams | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/hooks/useSearchParams
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html

@@ -1,6 +1,6 @@
 // Vite, (N/A)
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
+  import.meta.env.VITE_API_URL || '/api'
 
 // Render's free plan puts the API to sleep after 15 idle minutes and it
 // takes up to ~50 seconds to wake, so a 10-second limit made the first
@@ -58,3 +58,11 @@ export async function getProduct(id) {
 // Date: (N/A)
 // Version: 1
 // Availability: https://vite.dev/guide/
+
+// References (Sprint 4 updates)
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

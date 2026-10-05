@@ -74,3 +74,11 @@ describe('Sprint 4 hardening', () => {
     expect(res.body.stack).toBeUndefined()
   })
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest

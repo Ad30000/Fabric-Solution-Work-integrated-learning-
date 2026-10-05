@@ -20,3 +20,17 @@ router.post(
 )
 
 module.exports = router
+
+// References (Sprint 4 updates)
+//
+// Title: Express Object (express.raw) · Express.js 5.x
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Express 5.2.1
+// Availability: https://expressjs.com/en/5x/api/express/#expressraw
+//
+// Title: express-rate-limit
+// Author: Nathan Friedly and contributors
+// Date: (N/A)
+// Version: 8.7.0
+// Availability: https://github.com/express-rate-limit/express-rate-limit

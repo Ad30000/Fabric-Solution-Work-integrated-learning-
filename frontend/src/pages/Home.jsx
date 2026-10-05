@@ -10,6 +10,7 @@ import { whatsappLink } from '../lib/siteConfig'
 import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import { getProducts } from '../api/products'
 import usePageTitle from '../lib/usePageTitle'
+import { isOnSale } from '../lib/pricing'
 
 const categoryCards = [
   {
@@ -132,7 +133,7 @@ function FeaturedProductCard({ product }) {
   const inStock = Number(product.stock_quantity) > 0
 
   const displayPrice =
-    product.on_sale && product.sale_price
+    isOnSale(product)
       ? Number(product.sale_price)
       : Number(product.price)
 
@@ -183,7 +184,7 @@ function FeaturedProductCard({ product }) {
             R{displayPrice.toFixed(2)}
           </span>
 
-          {product.on_sale && product.sale_price && (
+          {isOnSale(product) && (
             <span className="text-sm text-gray-400 line-through">
               R{formatPrice(product.price)}
             </span>
@@ -259,7 +260,7 @@ export default function Home() {
   const saleProducts = useMemo(
     () =>
       products.filter(
-        (product) => product.on_sale && product.sale_price
+        (product) => isOnSale(product)
       ),
     [products]
   )

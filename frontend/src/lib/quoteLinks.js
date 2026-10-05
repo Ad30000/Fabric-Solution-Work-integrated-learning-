@@ -1,13 +1,14 @@
 // src/lib/quoteLinks.js
 // Shared helpers for WhatsApp/email quote messages (Sprint 3)
 import { BUSINESS } from './siteConfig'
+import { lineLabel } from './cart'
 
 export const WHATSAPP_NUMBER = BUSINESS.whatsappNumber
 
 // Customer → business: pre-filled WhatsApp quote request
 export function buildWhatsAppQuoteLink({ form, items, quoteId }) {
   const itemsList = items
-    .map((item) => `- ${item.name} (Qty: ${item.quantity})`)
+    .map((item) => `- ${lineLabel(item)} (Qty: ${item.quantity})`)
     .join('\n')
 
   const message = [
@@ -30,7 +31,7 @@ export function buildWhatsAppQuoteLink({ form, items, quoteId }) {
 // Business → customer: priced quote (used for both email and WhatsApp)
 export function buildQuoteMessage(quote) {
   const items = (quote.QuoteItems || [])
-    .map((item) => `- ${item.Product?.name || 'Product'} (Qty: ${item.quantity})`)
+    .map((item) => `- ${lineLabel({ name: item.Product?.name || 'Product', color_name: item.color_name })} (Qty: ${item.quantity})`)
     .join('\n')
   return [
     `Quote #${quote.quote_id} - KZN Fasteners & Fabrics`,

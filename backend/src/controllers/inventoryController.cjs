@@ -6,7 +6,9 @@ const {
   Product,
   Category,
   InventoryAdjustment,
+  ProductVariant,
 } = require('../models/index.cjs')
+const { syncProductStock, ACTIVE_VARIANTS_INCLUDE } = require('../services/variantService.cjs')
 
 /**
  * GET /api/admin/inventory
@@ -16,8 +18,14 @@ const listInventory = async (req, res, next) => {
   try {
     const products = await Product.findAll({
       where: { is_active: true },
-      include: [{ model: Category, attributes: ['category_id', 'name', 'slug'] }],
-      order: [['name', 'ASC']],
+      include: [
+        { model: Category, attributes: ['category_id', 'name', 'slug'] },
+        ACTIVE_VARIANTS_INCLUDE(),
+      ],
+      order: [
+        ['name', 'ASC'],
+        [{ model: ProductVariant, as: 'variants' }, 'sort_order', 'ASC'],
+      ],
     })
     return res.json({ products })
   } catch (error) {
@@ -27,7 +35,9 @@ const listInventory = async (req, res, next) => {
 
 /**
  * PATCH /api/admin/inventory/:productId
- * Body: { stock_quantity, reason }
+ * Body: { stock_quantity, reason, variant_id? }
+ * Products with colours are adjusted per colour (variant_id required); the
+ * product total is then recalculated from its colours.
  * Every change is written to InventoryAdjustments with admin id + timestamp.
  */
 const adjustStock = async (req, res, next) => {
@@ -52,19 +62,42 @@ const adjustStock = async (req, res, next) => {
       return res.status(404).json({ message: 'Product not found.' })
     }
 
-    const oldQuantity = Number(product.stock_quantity)
-    await product.update({ stock_quantity: newQuantity }, { transaction })
+    const colours = ProductVariant
+      ? await ProductVariant.findAll({
+          where: { product_id: product.product_id, is_active: true },
+          transaction,
+        })
+      : []
+    const variantId = Number(req.body.variant_id) || null
+    let variant = null
+    if (colours.length > 0) {
+      variant = colours.find((v) => v.variant_id === variantId)
+      if (!variant) {
+        await transaction.rollback()
+        return res.status(400).json({
+          message: 'This product has colours. Choose which colour to adjust.',
+        })
+      }
+    }
+
+    const target = variant || product
+    const oldQuantity = Number(target.stock_quantity)
+    await target.update({ stock_quantity: newQuantity }, { transaction })
+    if (variant) await syncProductStock(product.product_id, transaction)
+
     const adjustment = await InventoryAdjustment.create(
       {
         product_id: product.product_id,
+        variant_id: variant?.variant_id || null,
         admin_id: req.user.user_id,
         old_quantity: oldQuantity,
         new_quantity: newQuantity,
         change_amount: newQuantity - oldQuantity,
-        reason,
+        reason: variant ? `[${variant.color_name}] ${reason}`.slice(0, 255) : reason,
       },
       { transaction }
     )
+    if (variant) await product.reload({ transaction })
 
     await transaction.commit()
     return res.json({
@@ -101,3 +134,17 @@ const getInventoryAudit = async (req, res, next) => {
 }
 
 module.exports = { listInventory, adjustStock, getInventoryAudit }
+
+// References (Sprint 4 updates)
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/

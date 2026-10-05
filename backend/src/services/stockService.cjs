@@ -1,5 +1,5 @@
 // src/services/stockServices.cjs
-const { Product } = require('../models/index.cjs')
+const { Product, ProductVariant } = require('../models/index.cjs')
 const { Op } = require('sequelize')
 
 /**
@@ -28,6 +28,39 @@ async function decrementStockForOrder(orderId, transaction) {
   }
 
   for (const item of items) {
+    if (item.variant_id) {
+      // A colour: take it from that colour's stock (same atomic guard), then
+      // from the product total, which is the sum of its colours
+      const [colourAffected] = await ProductVariant.update(
+        {
+          stock_quantity: ProductVariant.sequelize.literal(
+            `stock_quantity - ${Number(item.quantity)}`
+          ),
+        },
+        {
+          where: {
+            variant_id: item.variant_id,
+            stock_quantity: { [Op.gte]: item.quantity },
+          },
+          transaction,
+        }
+      )
+      if (colourAffected === 0) {
+        throw new Error(
+          `Insufficient stock for ${item.color_name || 'colour'} of product ${item.product_id} (order ${orderId})`
+        )
+      }
+      await Product.update(
+        {
+          stock_quantity: Product.sequelize.literal(
+            `GREATEST(stock_quantity - ${Number(item.quantity)}, 0)`
+          ),
+        },
+        { where: { product_id: item.product_id }, transaction }
+      )
+      continue
+    }
+
     const [affected] = await Product.update(
       {
         stock_quantity: Product.sequelize.literal(
@@ -58,3 +91,17 @@ async function decrementStockForOrder(orderId, transaction) {
 }
 
 module.exports = { decrementStockForOrder }
+
+// References (Sprint 4 updates)
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/

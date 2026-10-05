@@ -12,7 +12,8 @@ export default function OrderConfirmation() {
   const orderId = searchParams.get('order');
   const { clearCart } = useCart();
 
-   useEffect(() => {
+  // Empty the cart once when the customer returns from Yoco
+  useEffect(() => {
     clearCart();
   }, [clearCart]);
 
@@ -80,3 +81,29 @@ export default function OrderConfirmation() {
     </div>
   );
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useSearchParams | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/hooks/useSearchParams
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect
+//
+// Title: useCallback – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useCallback
+//
+// Title: You Might Not Need an Effect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/learn/you-might-not-need-an-effect

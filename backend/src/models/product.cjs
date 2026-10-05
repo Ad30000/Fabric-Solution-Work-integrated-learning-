@@ -32,7 +32,17 @@ module.exports = (sequelize) => {
     Product.hasMany(models.OrderItem, { foreignKey: 'product_id' })
     Product.hasMany(models.QuoteItem, { foreignKey: 'product_id' })
     Product.hasMany(models.InventoryAdjustment, { foreignKey: 'product_id' })
+    // Colours, each with its own stock (see ProductVariant)
+    Product.hasMany(models.ProductVariant, { foreignKey: 'product_id', as: 'variants' })
   }
 
   return Product
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Associations | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/assocs/

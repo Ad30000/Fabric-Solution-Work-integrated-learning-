@@ -75,3 +75,23 @@ const getSitemap = async (req, res, next) => {
 }
 
 module.exports = { getSitemap, siteUrl }
+
+// References (Sprint 4 updates)
+//
+// Title: sitemaps.org - Protocol
+// Author: sitemaps.org
+// Date: 21 November 2016
+// Version: Sitemap protocol 0.9
+// Availability: https://www.sitemaps.org/protocol.html
+//
+// Title: Cache-Control header - HTTP | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/

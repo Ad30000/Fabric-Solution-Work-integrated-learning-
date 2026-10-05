@@ -53,3 +53,29 @@ main()
     process.exitCode = 1
   })
   .finally(() => sequelize.close())
+
+// References (Sprint 4 updates)
+//
+// Title: Crypto: crypto.randomInt([min, ]max[, callback]) | Node.js Documentation
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Node.js 20
+// Availability: https://nodejs.org/api/crypto.html#cryptorandomintmin-max-callback
+//
+// Title: node.bcrypt.js
+// Author: kelektiv and contributors
+// Date: (N/A)
+// Version: bcrypt 6.0.0
+// Availability: https://github.com/kelektiv/node.bcrypt.js
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/

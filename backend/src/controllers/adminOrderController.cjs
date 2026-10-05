@@ -140,6 +140,7 @@ const listOrders = async (req, res, next) => {
         product_id: item.product_id,
         product_name: item.Product?.name || 'Product',
         product_image: item.Product?.image_url || null,
+        color_name: item.color_name || null,
         quantity: item.quantity,
         unit_price: Number(item.unit_price),
         line_total: Number(item.unit_price) * item.quantity,
@@ -243,3 +244,11 @@ const getOrder = async (req, res, next) => {
 }
 
 module.exports = { listOrders, updateOrderStatus, getOrder, getStats }
+
+// References (Sprint 4 updates)
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/

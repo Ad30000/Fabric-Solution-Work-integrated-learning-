@@ -26,7 +26,7 @@ router.post(
   '/',
   authenticate,
   requireAdmin,
-  upload.single('image'),
+  upload.any(),
   validateProductPayload,
   createProduct
 )
@@ -36,6 +36,7 @@ router.put(
   authenticate,
   requireAdmin,
   validateProductId,
+  upload.any(),
   validateProductPayload,
   updateProduct
 )
@@ -49,3 +50,11 @@ router.delete(
 )
 
 module.exports = router
+
+// References (Sprint 4 updates)
+//
+// Title: Multer: Node.js middleware for handling multipart/form-data
+// Author: Express.js (expressjs/multer contributors)
+// Date: (N/A)
+// Version: 2.4.0
+// Availability: https://github.com/expressjs/multer

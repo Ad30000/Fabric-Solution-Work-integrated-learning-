@@ -7,6 +7,7 @@ import { apiFetch } from '../lib/api';
 import ConsentCheckbox from '../components/ConsentCheckbox';
 import { trackEvent } from '../lib/analytics';
 import usePageTitle from '../lib/usePageTitle'
+import { cartKey } from '../lib/cart'
 
 export default function Checkout() {
   usePageTitle('Checkout')
@@ -25,6 +26,8 @@ export default function Checkout() {
 
   // POPIA: personal information is only submitted with explicit consent
   const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -33,11 +36,15 @@ export default function Checkout() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!consent) return; // the browser also blocks submit (required checkbox)
+    if (submitting) return; // stops double-clicks creating two orders
 
+    setSubmitting(true);
+    setError('');
     try {
       const orderPayload = {
         items: cartItems.map((item) => ({
           product_id: item.product_id ?? item.id,
+          ...(item.variant_id ? { variant_id: item.variant_id } : {}),
           quantity: item.quantity,
         })),
         delivery_address: form.address,
@@ -54,6 +61,7 @@ export default function Checkout() {
         items: cartItems.map((item) => ({
           item_id: String(item.product_id),
           item_name: item.name,
+          ...(item.color_name ? { item_variant: item.color_name } : {}),
           quantity: item.quantity,
         })),
       });
@@ -63,11 +71,15 @@ export default function Checkout() {
         body: JSON.stringify(orderPayload),
       });
 
-      // clearCart();
+      if (!res.redirectUrl) {
+        throw new Error('Payment could not be started. Please try again.');
+      }
+      // Leave the button disabled while the browser goes to Yoco
       window.location.href = res.redirectUrl;
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Something went wrong placing your order.');
+      setError(err.message || 'Something went wrong placing your order.');
+      setSubmitting(false);
     }
   };
 
@@ -189,13 +201,20 @@ export default function Checkout() {
             </p>
           </div>
 
+          {error && (
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-md p-4 text-sm">
+              {error}
+            </div>
+          )}
+
           {/* Pay Now button */}
           <button
             type="submit"
             form="checkout-form"
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-md transition text-base"
+            disabled={submitting || cartItems.length === 0}
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-md transition text-base disabled:opacity-60"
           >
-            Pay Now
+            {submitting ? 'Redirecting to Yoco...' : 'Pay Now'}
           </button>
         </div>
 
@@ -212,7 +231,7 @@ export default function Checkout() {
                 const lineTotal = Number(item.price) * item.quantity;
 
                 return (
-                  <div key={item.id || item.product_id} className="flex items-center gap-3">
+                  <div key={cartKey(item)} className="flex items-center gap-3">
                     <img
                       src={image || 'https://via.placeholder.com/60'}
                       alt={item.name}
@@ -222,7 +241,9 @@ export default function Checkout() {
                       <p className="text-sm font-medium text-gray-900 truncate">
                         {item.name}
                       </p>
-                      <p className="text-xs text-gray-500">Qty: {item.quantity}</p>
+                      <p className="text-xs text-gray-500">
+                        {item.color_name ? `${item.color_name} · ` : ''}Qty: {item.quantity}
+                      </p>
                     </div>
                     <p className="text-sm font-semibold text-gray-900 whitespace-nowrap">
                       R{lineTotal.toFixed(2)}
@@ -257,3 +278,23 @@ export default function Checkout() {
     </div>
   );
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Recommended events
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4
+// Availability: https://developers.google.com/analytics/devguides/collection/ga4/reference/events
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act

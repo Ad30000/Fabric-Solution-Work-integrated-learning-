@@ -212,7 +212,10 @@ export default function AdminQuotes() {
                 <div className="space-y-2">
                   {quoteItems(quote).map((item) => (
                     <div key={item.quote_item_id} className="flex items-center gap-3 text-sm">
-                      <span className="flex-1 text-gray-900">{item.Product?.name || `Product ${item.product_id}`}</span>
+                      <span className="flex-1 text-gray-900">
+                        {item.Product?.name || `Product ${item.product_id}`}
+                        {item.color_name && <span className="ml-1 font-medium text-red-700">({item.color_name})</span>}
+                      </span>
                       <span className="text-xs text-gray-500">Qty: {item.quantity}</span>
                       <span className="w-24 text-right text-gray-700">
                         R{(Number(item.Product?.price || 0) * Number(item.quantity)).toFixed(2)}
@@ -264,7 +267,7 @@ export default function AdminQuotes() {
           <div className="mb-4 space-y-2 rounded bg-gray-50 p-4">
             {quoteItems(selected).map((item) => (
               <div key={item.quote_item_id} className="flex justify-between text-sm">
-                <span>{item.Product?.name || 'Product'} x{item.quantity}</span>
+                <span>{item.Product?.name || 'Product'}{item.color_name ? ` (${item.color_name})` : ''} x{item.quantity}</span>
                 <span>R{(Number(item.Product?.price || 0) * Number(item.quantity)).toFixed(2)}</span>
               </div>
             ))}

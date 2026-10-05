@@ -9,6 +9,9 @@ import {
 import { getProduct, getProducts } from '../api/products'
 import SlowLoadingNotice from '../components/SlowLoadingNotice'
 import usePageTitle from '../lib/usePageTitle'
+import { isOnSale } from '../lib/pricing'
+import { addToStoredCart, productColours } from '../lib/cart'
+import ColourDot from '../components/ColourDot'
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -20,6 +23,7 @@ export default function ProductDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
+  const [selectedVariantId, setSelectedVariantId] = useState(null)
   usePageTitle(product?.name || (loading ? 'Loading product' : 'Product'))
 
   useEffect(() => {
@@ -34,6 +38,12 @@ export default function ProductDetail() {
       ])
 
       setProduct(productData)
+      setQuantity(1)
+      // Start on the first colour that's in stock (customers can change it)
+      const colours = productColours(productData)
+      const firstAvailable =
+        colours.find((c) => Number(c.stock_quantity) > 0) || colours[0]
+      setSelectedVariantId(firstAvailable?.variant_id ?? null)
 
       const related = Array.isArray(productsData)
         ? productsData
@@ -104,10 +114,25 @@ export default function ProductDetail() {
     )
   }
 
-  const inStock = Number(product.stock_quantity) > 0
+  const colours = productColours(product)
+  const selectedColour =
+    colours.find((c) => c.variant_id === selectedVariantId) || null
+  // With colours, stock and photo come from the chosen colour
+  const availableStock = colours.length
+    ? Number(selectedColour?.stock_quantity || 0)
+    : Number(product.stock_quantity)
+  const inStock = availableStock > 0
+  const productImage = selectedColour?.image_url || product.image_url
+
+  function chooseColour(colour) {
+    setSelectedVariantId(colour.variant_id)
+    setQuantity((current) =>
+      Math.max(1, Math.min(current, Number(colour.stock_quantity) || 1))
+    )
+  }
 
   const displayPrice =
-    product.on_sale && product.sale_price
+    isOnSale(product)
       ? Number(product.sale_price)
       : Number(product.price)
 
@@ -124,7 +149,7 @@ export default function ProductDetail() {
     setQuantity(
       Math.max(
         1,
-        Math.min(Number(product.stock_quantity), nextQuantity)
+        Math.min(availableStock, nextQuantity)
       )
     )
   }
@@ -133,46 +158,8 @@ export default function ProductDetail() {
     if (!inStock) {
       return
     }
-    
-     //MDN,(N/A)
-    const existingCart = JSON.parse(
-      localStorage.getItem('kzn_cart') || '[]'
-    )
 
-    const existingItem = existingCart.find(
-      (item) => item.product_id === product.product_id
-    )
-
-    let updatedCart
-
-    if (existingItem) {
-      updatedCart = existingCart.map((item) =>
-        item.product_id === product.product_id
-          ? {
-              ...item,
-              quantity: Math.min(
-                item.quantity + quantity,
-                Number(product.stock_quantity)
-              ),
-            }
-          : item
-      )
-    } else {
-      updatedCart = [
-        ...existingCart,
-        {
-          ...product,
-          quantity,
-        },
-      ]
-    }
-
-    localStorage.setItem(
-      'kzn_cart',
-      JSON.stringify(updatedCart)
-    )
-
-    window.dispatchEvent(new Event('cartUpdated'))
+    addToStoredCart(product, quantity, selectedColour)
 
     setAdded(true)
 
@@ -200,16 +187,16 @@ export default function ProductDetail() {
             <div className="overflow-hidden rounded-lg bg-gray-100">
               <img
                 src={
-                  product.image_url ||
+                  productImage ||
                   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="800" height="600"%3E%3Crect width="800" height="600" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" font-family="sans-serif" font-size="24" fill="%239ca3af" text-anchor="middle"%3ENo Image%3C/text%3E%3C/svg%3E'
                 }
-                alt={product.name}
+                alt={selectedColour ? `${product.name} in ${selectedColour.color_name}` : product.name}
                 decoding="async"
                 className="aspect-[4/3] h-full w-full object-cover"
               />
             </div>
 
-            {product.on_sale && (
+            {isOnSale(product) && (
               <span className="absolute left-4 top-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white">
                 SALE
               </span>
@@ -228,7 +215,7 @@ export default function ProductDetail() {
 
             {/* Price */}
             <div className="mt-5">
-              {product.on_sale && product.sale_price ? (
+              {isOnSale(product) ? (
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="text-4xl font-bold text-red-600">
                     R{displayPrice.toFixed(2)}
@@ -255,6 +242,43 @@ export default function ProductDetail() {
               )}
             </div>
 
+            {/* Colours */}
+            {colours.length > 0 && (
+              <fieldset className="mt-7">
+                <legend className="text-sm font-medium text-gray-900">
+                  Colour:{' '}
+                  <span className="font-semibold">
+                    {selectedColour?.color_name || 'Choose a colour'}
+                  </span>
+                </legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {colours.map((colour) => {
+                    const soldOut = Number(colour.stock_quantity) <= 0
+                    const active = colour.variant_id === selectedVariantId
+                    return (
+                      <button
+                        key={colour.variant_id}
+                        type="button"
+                        aria-pressed={active}
+                        aria-label={`${colour.color_name}${soldOut ? ' (out of stock)' : ''}`}
+                        onClick={() => chooseColour(colour)}
+                        className={[
+                          'flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition',
+                          active
+                            ? 'border-red-600 bg-red-50 font-medium text-red-700 ring-1 ring-red-600'
+                            : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400',
+                          soldOut ? 'opacity-50 line-through' : '',
+                        ].join(' ')}
+                      >
+                        <ColourDot hex={colour.color_hex} size="h-4 w-4" />
+                        {colour.color_name}
+                      </button>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            )}
+
             {/* Stock */}
             <div className="mt-7 rounded-lg border bg-white p-5">
               <div className="flex items-center gap-2">
@@ -270,12 +294,19 @@ export default function ProductDetail() {
                   <CheckCircle className="h-5 w-5" />
 
                   <span>
-                    {product.stock_quantity} units available
+                    {availableStock} units available
+                    {selectedColour ? ` in ${selectedColour.color_name}` : ''}
                   </span>
                 </div>
               ) : (
                 <p className="mt-3 font-medium text-red-600">
-                  Out of Stock
+                  {selectedColour
+                    ? `${selectedColour.color_name} is out of stock${
+                        colours.some((c) => Number(c.stock_quantity) > 0)
+                          ? ' - please choose another colour'
+                          : ''
+                      }`
+                    : 'Out of Stock'}
                 </p>
               )}
             </div>
@@ -319,7 +350,7 @@ export default function ProductDetail() {
                     id="quantity"
                     type="number"
                     min="1"
-                    max={product.stock_quantity}
+                    max={availableStock}
                     value={quantity}
                     onChange={(event) =>
                       handleQuantityChange(event.target.value)
@@ -332,7 +363,7 @@ export default function ProductDetail() {
                     onClick={() =>
                       setQuantity((current) =>
                         Math.min(
-                          Number(product.stock_quantity),
+                          availableStock,
                           current + 1
                         )
                       )
@@ -388,7 +419,19 @@ export default function ProductDetail() {
   {/* Sprint 3: carry this product + chosen quantity into the quote form */}
   <Link
     to="/quote"
-    state={{ items: [{ ...product, quantity }] }}
+    state={{
+      items: [
+        {
+          product_id: product.product_id,
+          name: product.name,
+          image_url: productImage,
+          quantity,
+          variant_id: selectedColour?.variant_id || null,
+          color_name: selectedColour?.color_name || null,
+          color_hex: selectedColour?.color_hex || null,
+        },
+      ],
+    }}
     className="flex w-full items-center justify-center rounded-md border border-gray-300 bg-white px-5 py-3 font-medium transition-colors hover:bg-gray-50"
   >
     Request a Quote
@@ -405,8 +448,7 @@ export default function ProductDetail() {
     <div className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
       {relatedProducts.slice(0, 3).map((relatedProduct) => {
         const relatedPrice =
-          relatedProduct.on_sale &&
-          relatedProduct.sale_price
+          isOnSale(relatedProduct)
             ? Number(relatedProduct.sale_price)
             : Number(relatedProduct.price)
 
@@ -437,8 +479,7 @@ export default function ProductDetail() {
               </h3>
 
               <div className="mt-5">
-                {relatedProduct.on_sale &&
-                relatedProduct.sale_price ? (
+                {isOnSale(relatedProduct) ? (
                   <div className="flex items-baseline gap-3">
                     <span className="text-[27px] font-medium leading-none text-red-600">
                       R{relatedPrice.toFixed(2)}
@@ -473,3 +514,11 @@ export default function ProductDetail() {
 // Date: (N/A)
 // Version: 1
 // Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
+
+// References (Sprint 4 updates)
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState

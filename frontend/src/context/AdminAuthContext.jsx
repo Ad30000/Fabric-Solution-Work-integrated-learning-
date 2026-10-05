@@ -5,7 +5,7 @@ const AdminAuthContext = createContext();
 
 // ⚠️ Change this to match your backend URL
 // Same convention as src/api/products.js: VITE_API_URL already includes /api
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 export const AdminAuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -27,11 +27,16 @@ export const AdminAuthProvider = ({ children }) => {
           const data = await res.json();
           setAdminUser(data.user);
           setIsAuthenticated(true);
-        } else {
-          setIsAuthenticated(false);
+          return true;
         }
-      } catch {
+        // 401/403: the session has expired or was never there
+        setAdminUser(null);
         setIsAuthenticated(false);
+        return false;
+      } catch {
+        // Network hiccup (e.g. the free API waking up): keep the current
+        // state rather than logging the admin out
+        return null;
       } finally {
         setIsLoading(false);
       }
@@ -120,3 +125,17 @@ export const AdminAuthProvider = ({ children }) => {
 };
 
 export const useAdminAuth = () => useContext(AdminAuthContext);
+
+// References (Sprint 4 updates)
+//
+// Title: createContext – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/createContext
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

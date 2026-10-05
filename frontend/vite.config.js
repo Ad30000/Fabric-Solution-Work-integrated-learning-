@@ -21,3 +21,17 @@ export default defineConfig({
     css: false,
   },
 })
+
+// References (Sprint 4 updates)
+//
+// Title: Server Options (server.proxy) | Vite
+// Author: Vite (VoidZero Inc. and contributors)
+// Date: (N/A)
+// Version: Vite 8.1.1
+// Availability: https://vite.dev/config/server-options
+//
+// Title: Static Site Redirects and Rewrites – Render Docs
+// Author: Render
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://render.com/docs/redirects-rewrites

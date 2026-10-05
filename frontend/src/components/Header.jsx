@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import {
+  LayoutGrid,
+  LogOut,
   Menu,
   ShoppingCart,
   UserRound,
   X,
 } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAdminAuth } from '../context/AdminAuthContext'
+import { LOGO } from '../lib/siteConfig'
 
 
 export default function Header() {
@@ -22,8 +25,15 @@ export default function Header() {
         : 'text-white hover:text-red-500'
     }`
 
-  // eslint-disable-next-line no-unused-vars -- reserved for an admin menu
-  const { isAuthenticated: isAdmin, logout } = useAdminAuth()
+  // When an admin opens the store, show a bar with Dashboard / Logout
+  const { isAuthenticated: isAdmin, adminUser, logout } = useAdminAuth()
+  const navigate = useNavigate()
+
+  const handleAdminLogout = async () => {
+    setMobileMenuOpen(false)
+    await logout()
+    navigate('/', { replace: true })
+  }
 
 
   const closeMobileMenu = () => {
@@ -40,6 +50,32 @@ export default function Header() {
         Skip to main content
       </a>
 
+      {isAdmin && (
+        <div className="border-b border-gray-800 bg-gray-900 text-sm text-gray-300">
+          <div className="mx-auto flex max-w-[1780px] items-center gap-3 px-4 py-2 sm:px-6 lg:px-8">
+            <span className="min-w-0 truncate">
+              Signed in as admin
+              <span className="hidden sm:inline">{adminUser?.email ? ` (${adminUser.email})` : ''}</span>
+            </span>
+            <Link
+              to="/admin/dashboard"
+              className="ml-auto flex shrink-0 items-center gap-1.5 font-medium text-white hover:text-red-400"
+            >
+              <LayoutGrid size={16} aria-hidden="true" />
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleAdminLogout}
+              className="flex shrink-0 items-center gap-1.5 font-medium text-white hover:text-red-400"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              Logout
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto flex min-h-20 max-w-[1780px] items-center px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
@@ -47,11 +83,13 @@ export default function Header() {
           className="flex min-w-0 items-center gap-2 sm:gap-3"
           onClick={closeMobileMenu}
         >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 sm:h-12 sm:w-12">
-            <span className="text-sm font-medium text-white sm:text-[17px]">
-              KZN
-            </span>
-          </div>
+          <img
+            src={LOGO.src}
+            alt=""
+            width="206"
+            height="184"
+            className="h-12 w-auto shrink-0 sm:h-14"
+          />
 
           <div className="min-w-0 leading-none">
             <div className="truncate text-base font-semibold tracking-tight text-white sm:text-[22px]">
@@ -102,10 +140,10 @@ export default function Header() {
             )}
           </Link>
 
-          {/* Admin Login */}
+          {/* Admin login (or the dashboard when already signed in) */}
           <Link
-            to="/admin/login"
-            aria-label="Admin Login"
+            to={isAdmin ? '/admin/dashboard' : '/admin/login'}
+            aria-label={isAdmin ? 'Admin Dashboard' : 'Admin Login'}
             className="hidden text-white transition-colors hover:text-red-500 sm:block"
           >
             <UserRound size={21} strokeWidth={1.8} />
@@ -131,7 +169,7 @@ export default function Header() {
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
         <nav aria-label="Mobile navigation" className="border-t border-gray-800 bg-black px-4 pb-4 pt-2 lg:hidden">
-          <div className="flex flex-col">
+          <div className="flex flex-col [&>a]:py-3">
             <NavLink to="/" className={navLinkClass} onClick={closeMobileMenu}>
               Home
             </NavLink>
@@ -160,16 +198,55 @@ export default function Header() {
               Track Order
             </NavLink>
 
-            <NavLink
-              to="/admin/login"
-              className={navLinkClass}
-              onClick={closeMobileMenu}
-            >
-              Admin Login
-            </NavLink>
+            {isAdmin ? (
+              <>
+                <NavLink
+                  to="/admin/dashboard"
+                  className={navLinkClass}
+                  onClick={closeMobileMenu}
+                >
+                  Admin Dashboard
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleAdminLogout}
+                  className="py-3 text-left text-[17px] font-medium text-white transition-colors hover:text-red-500"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <NavLink
+                to="/admin/login"
+                className={navLinkClass}
+                onClick={closeMobileMenu}
+              >
+                Admin Login
+              </NavLink>
+            )}
           </div>
         </nav>
       )}
     </header>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: NavLink | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/components/NavLink
+//
+// Title: createContext – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/createContext
+//
+// Title: Responsive design - Core concepts - Tailwind CSS
+// Author: Tailwind Labs Inc.
+// Date: (N/A)
+// Version: Tailwind CSS 4.3.3
+// Availability: https://tailwindcss.com/docs/responsive-design
