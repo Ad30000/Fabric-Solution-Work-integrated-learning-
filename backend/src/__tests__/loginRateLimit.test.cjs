@@ -35,3 +35,17 @@ describe('Admin login lockout is per account (proxy-safe)', () => {
     expect(otherIp.status).toBe(401)
   })
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest
+//
+// Title: Configuration (keyGenerator, ipKeyGenerator)
+// Author: express-rate-limit
+// Date: (N/A)
+// Version: 8.7.0
+// Availability: https://express-rate-limit.mintlify.app/reference/configuration

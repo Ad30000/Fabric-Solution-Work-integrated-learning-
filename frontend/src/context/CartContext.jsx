@@ -108,3 +108,29 @@ export const CartProvider = ({ children }) => {
 };
 
 export const useCart = () => useContext(CartContext);
+
+// References (Sprint 4 updates)
+//
+// Title: createContext – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/createContext
+//
+// Title: useCallback – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useCallback
+//
+// Title: useMemo – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useMemo
+//
+// Title: Window: localStorage property - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage

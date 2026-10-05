@@ -55,3 +55,17 @@ module.exports = {
 // Date: (N/A)
 // Version: 1
 // Availability: https://console.cloudinary.com/app/c-478bdc9c44d583aaaf2c2cb19b9c33/home/dashboard 
+
+// References (Sprint 4 updates)
+//
+// Title: Node.js image and video upload | Documentation
+// Author: Cloudinary
+// Date: (N/A)
+// Version: cloudinary 2.11.0
+// Availability: https://cloudinary.com/documentation/node_image_and_video_upload
+//
+// Title: cloudinary_npm (Cloudinary Node.js SDK)
+// Author: Cloudinary
+// Date: (N/A)
+// Version: 2.11.0
+// Availability: https://github.com/cloudinary/cloudinary_npm

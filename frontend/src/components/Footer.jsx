@@ -149,3 +149,17 @@ export default function Footer() {
     </footer>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Lucide for React
+// Author: Lucide
+// Date: (N/A)
+// Version: lucide-react 1.48.0
+// Availability: https://lucide.dev/guide/packages/lucide-react
+//
+// Title: Responsive design - Core concepts - Tailwind CSS
+// Author: Tailwind Labs Inc.
+// Date: (N/A)
+// Version: Tailwind CSS 4.3.3
+// Availability: https://tailwindcss.com/docs/responsive-design

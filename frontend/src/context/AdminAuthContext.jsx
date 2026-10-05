@@ -120,3 +120,17 @@ export const AdminAuthProvider = ({ children }) => {
 };
 
 export const useAdminAuth = () => useContext(AdminAuthContext);
+
+// References (Sprint 4 updates)
+//
+// Title: createContext – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/createContext
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

@@ -285,3 +285,29 @@ module.exports = {
 // Date: (N/A)
 // Version: 1
 // Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/ 
+
+// References (Sprint 4 updates)
+//
+// Title: Multer: Node.js middleware for handling multipart/form-data
+// Author: Express.js (expressjs/multer contributors)
+// Date: (N/A)
+// Version: 2.4.0
+// Availability: https://github.com/expressjs/multer
+//
+// Title: Node.js image and video upload | Documentation
+// Author: Cloudinary
+// Date: (N/A)
+// Version: cloudinary 2.11.0
+// Availability: https://cloudinary.com/documentation/node_image_and_video_upload
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/

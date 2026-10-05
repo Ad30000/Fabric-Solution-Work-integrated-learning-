@@ -244,3 +244,11 @@ const getOrder = async (req, res, next) => {
 }
 
 module.exports = { listOrders, updateOrderStatus, getOrder, getStats }
+
+// References (Sprint 4 updates)
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/

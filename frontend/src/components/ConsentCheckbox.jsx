@@ -29,3 +29,11 @@ export default function ConsentCheckbox({ id, checked, onChange, required = fals
     </div>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act

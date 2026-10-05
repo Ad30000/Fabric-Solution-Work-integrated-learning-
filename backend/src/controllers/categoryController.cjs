@@ -14,3 +14,11 @@ const listCategories = async (req, res, next) => {
 }
 
 module.exports = { listCategories }
+
+// References (Sprint 4 updates)
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/

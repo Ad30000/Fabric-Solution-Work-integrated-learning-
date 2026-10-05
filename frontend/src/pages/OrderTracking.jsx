@@ -256,3 +256,23 @@ export default function OrderTracking() {
     </div>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useSearchParams | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/hooks/useSearchParams
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html

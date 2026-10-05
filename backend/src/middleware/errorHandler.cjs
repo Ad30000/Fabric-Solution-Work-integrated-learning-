@@ -25,3 +25,11 @@ function errorHandler(err, req, res, next) {
 }
 
 module.exports = { notFound, errorHandler }
+
+// References (Sprint 4 updates)
+//
+// Title: Error Handling · Express.js
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Express 5.2.1
+// Availability: https://expressjs.com/en/5x/guide/error-handling/

@@ -515,3 +515,11 @@ export default function ProductDetail() {
 // Date: (N/A)
 // Version: 1
 // Availability: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API
+
+// References (Sprint 4 updates)
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState

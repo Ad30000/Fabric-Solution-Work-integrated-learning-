@@ -231,3 +231,35 @@ export function Modal({ title, onClose, children, wide = false }) {
     </div>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: NavLink | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/components/NavLink
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect
+//
+// Title: Dialog (Modal) Pattern | APG | WAI | W3C
+// Author: W3C Web Accessibility Initiative
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
+//
+// Title: Responsive design - Core concepts - Tailwind CSS
+// Author: Tailwind Labs Inc.
+// Date: (N/A)
+// Version: Tailwind CSS 4.3.3
+// Availability: https://tailwindcss.com/docs/responsive-design

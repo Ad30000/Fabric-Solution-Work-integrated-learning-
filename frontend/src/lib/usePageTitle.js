@@ -10,3 +10,11 @@ export default function usePageTitle(title) {
     document.title = title ? `${title} | ${BUSINESS.name}` : DEFAULT_TITLE
   }, [title])
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect

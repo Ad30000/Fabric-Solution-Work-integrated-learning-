@@ -14,3 +14,17 @@ export default function ScrollToTop() {
 
   return null
 }
+
+// References (Sprint 4 updates)
+//
+// Title: useLocation | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/hooks/useLocation
+//
+// Title: useEffect – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useEffect

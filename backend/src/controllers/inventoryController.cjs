@@ -134,3 +134,17 @@ const getInventoryAudit = async (req, res, next) => {
 }
 
 module.exports = { listInventory, adjustStock, getInventoryAudit }
+
+// References (Sprint 4 updates)
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/

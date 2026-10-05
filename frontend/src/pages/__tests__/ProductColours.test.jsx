@@ -131,3 +131,23 @@ describe('quote request with a colour', () => {
     expect(within(document.body).getByText('done')).toBeInTheDocument()
   })
 })
+
+// References (Sprint 4 updates)
+//
+// Title: Vi | Vitest
+// Author: Vitest contributors
+// Date: (N/A)
+// Version: vitest 5.0.3
+// Availability: https://vitest.dev/api/vi.html
+//
+// Title: Introduction | Testing Library (user-event)
+// Author: Testing Library
+// Date: (N/A)
+// Version: @testing-library/user-event 14.6.7
+// Availability: https://testing-library.com/docs/user-event/intro
+//
+// Title: Window: localStorage property - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage

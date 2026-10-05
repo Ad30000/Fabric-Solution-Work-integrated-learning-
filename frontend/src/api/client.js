@@ -86,3 +86,11 @@ export const api = {
   // Admin — payments
   payments: () => adminRequest('/admin/payments/reconciliation'),
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

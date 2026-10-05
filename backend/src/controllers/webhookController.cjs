@@ -192,3 +192,41 @@ const yocoWebhook = async (req, res) => {
 }
 
 module.exports = { yocoWebhook, verifyWebhook, signWebhook }
+
+// References (Sprint 4 updates)
+//
+// Title: Verifying the events
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Online Payments API
+// Availability: https://developer.yoco.com/guides/online-payments/webhooks/verifying-the-events
+//
+// Title: Standard Webhooks specification
+// Author: Standard Webhooks
+// Date: (N/A)
+// Version: 1.0.0
+// Availability: https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md
+//
+// Title: Crypto: crypto.createHmac(algorithm, key[, options]) | Node.js Documentation
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Node.js 20
+// Availability: https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options
+//
+// Title: Crypto: crypto.timingSafeEqual(a, b) | Node.js Documentation
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Node.js 20
+// Availability: https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b
+//
+// Title: Express Object (express.raw) · Express.js 5.x
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Express 5.2.1
+// Availability: https://expressjs.com/en/5x/api/express/#expressraw
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/

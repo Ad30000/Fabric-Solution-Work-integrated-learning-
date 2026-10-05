@@ -363,3 +363,17 @@ module.exports = {
   markQuoteSent,
   convertQuote,
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Transactions | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/transactions/
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/

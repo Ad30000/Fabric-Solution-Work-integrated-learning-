@@ -111,3 +111,29 @@ test('accepts any matching signature in a space-separated list', () => {
   headers['webhook-signature'] = `v1,bm90LXRoaXMtb25l ${headers['webhook-signature']}`
   expect(verifyWebhook(headers, body, SECRET)).toBeNull()
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest
+//
+// Title: Mock Functions · Jest
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Jest 30.4.2
+// Availability: https://jestjs.io/docs/mock-functions
+//
+// Title: Verifying the events
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Online Payments API
+// Availability: https://developer.yoco.com/guides/online-payments/webhooks/verifying-the-events
+//
+// Title: Crypto: crypto.createHmac(algorithm, key[, options]) | Node.js Documentation
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Node.js 20
+// Availability: https://nodejs.org/api/crypto.html#cryptocreatehmacalgorithm-key-options

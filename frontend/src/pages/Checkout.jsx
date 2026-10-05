@@ -278,3 +278,23 @@ export default function Checkout() {
     </div>
   );
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Recommended events
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4
+// Availability: https://developers.google.com/analytics/devguides/collection/ga4/reference/events
+//
+// Title: useState – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/useState
+//
+// Title: Protection of Personal Information Act 4 of 2013
+// Author: Republic of South Africa
+// Date: 2013
+// Version: Act 4 of 2013
+// Availability: https://www.gov.za/documents/protection-personal-information-act

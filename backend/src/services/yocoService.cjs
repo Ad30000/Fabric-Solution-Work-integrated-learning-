@@ -58,3 +58,17 @@ async function createCheckout({ amountInCents, orderId }) {
 }
 
 module.exports = { createCheckout, siteUrl }
+
+// References (Sprint 4 updates)
+//
+// Title: Accepting a payment
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Checkout API
+// Availability: https://developer.yoco.com/guides/online-payments
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

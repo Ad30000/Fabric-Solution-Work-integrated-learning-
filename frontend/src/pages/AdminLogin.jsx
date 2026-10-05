@@ -123,3 +123,17 @@ const AdminLogin = () => {
 };
 
 export default AdminLogin;
+
+// References (Sprint 4 updates)
+//
+// Title: Navigate | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/components/Navigate
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

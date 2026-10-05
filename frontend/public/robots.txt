@@ -9,3 +9,17 @@ Disallow: /checkout
 Disallow: /api/
 
 Sitemap: https://kzn-fasteners.onrender.com/sitemap.xml
+
+# References (Sprint 4 updates)
+#
+# Title: How to write and submit a robots.txt file
+# Author: Google Search Central
+# Date: (N/A)
+# Version: (N/A)
+# Availability: https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt
+#
+# Title: sitemaps.org - Protocol
+# Author: sitemaps.org
+# Date: 21 November 2016
+# Version: Sitemap protocol 0.9
+# Availability: https://www.sitemaps.org/protocol.html

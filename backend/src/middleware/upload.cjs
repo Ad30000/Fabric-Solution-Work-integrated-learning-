@@ -21,3 +21,11 @@ const upload = multer({
 })
 
 module.exports = upload
+
+// References (Sprint 4 updates)
+//
+// Title: Multer: Node.js middleware for handling multipart/form-data
+// Author: Express.js (expressjs/multer contributors)
+// Date: (N/A)
+// Version: 2.4.0
+// Availability: https://github.com/expressjs/multer

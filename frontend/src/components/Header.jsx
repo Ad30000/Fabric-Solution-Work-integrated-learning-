@@ -230,3 +230,23 @@ export default function Header() {
     </header>
   )
 }
+
+// References (Sprint 4 updates)
+//
+// Title: NavLink | React Router
+// Author: React Router (Remix)
+// Date: (N/A)
+// Version: react-router-dom 7.18.4
+// Availability: https://reactrouter.com/api/components/NavLink
+//
+// Title: createContext – React
+// Author: Meta Platforms, Inc.
+// Date: (N/A)
+// Version: React 19.2.7
+// Availability: https://react.dev/reference/react/createContext
+//
+// Title: Responsive design - Core concepts - Tailwind CSS
+// Author: Tailwind Labs Inc.
+// Date: (N/A)
+// Version: Tailwind CSS 4.3.3
+// Availability: https://tailwindcss.com/docs/responsive-design

@@ -107,3 +107,35 @@ export function trackEvent(name, params = {}) {
 export function __resetAnalyticsForTests() {
   loaded = false
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Set up consent mode on websites
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/tag-platform/security/guides/consent
+//
+// Title: Measure single-page applications
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/analytics/devguides/collection/ga4/single-page-applications
+//
+// Title: Manage privacy settings (Turn off Google Analytics)
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4 (gtag.js)
+// Availability: https://developers.google.com/tag-platform/security/guides/privacy
+//
+// Title: Recommended events
+// Author: Google
+// Date: (N/A)
+// Version: Google Analytics 4
+// Availability: https://developers.google.com/analytics/devguides/collection/ga4/reference/events
+//
+// Title: Window: localStorage property - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage

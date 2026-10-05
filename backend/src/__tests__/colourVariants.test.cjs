@@ -213,3 +213,17 @@ describe('admin colour list', () => {
     expect(models.Product.update).toHaveBeenCalledWith({ stock_quantity: 10 }, expect.anything())
   })
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest
+//
+// Title: Mock Functions · Jest
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Jest 30.4.2
+// Availability: https://jestjs.io/docs/mock-functions

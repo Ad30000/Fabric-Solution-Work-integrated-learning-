@@ -31,3 +31,11 @@ module.exports = (sequelize) => {
 
   return ProductVariant
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Associations | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/assocs/

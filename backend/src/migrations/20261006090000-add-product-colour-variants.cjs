@@ -73,3 +73,17 @@ module.exports = {
     await queryInterface.dropTable('ProductVariants')
   },
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Migrations | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8 / sequelize-cli 6.6.5
+// Availability: https://sequelize.org/docs/v6/other-topics/migrations/
+//
+// Title: Query Interface | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/other-topics/query-interface/

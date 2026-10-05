@@ -134,3 +134,23 @@ test('GET /api/categories lists categories for the form', async () => {
   expect(res.statusCode).toBe(200)
   expect(res.body[0].name).toBe('Fabrics')
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest
+//
+// Title: Mock Functions · Jest
+// Author: OpenJS Foundation
+// Date: (N/A)
+// Version: Jest 30.4.2
+// Availability: https://jestjs.io/docs/mock-functions
+//
+// Title: Multer: Node.js middleware for handling multipart/form-data
+// Author: Express.js (expressjs/multer contributors)
+// Date: (N/A)
+// Version: 2.4.0
+// Availability: https://github.com/expressjs/multer

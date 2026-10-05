@@ -36,3 +36,17 @@ describe('GET /api/sitemap.xml', () => {
     expect(res.text).not.toMatch(/\/admin|\/cart|\/checkout/)
   })
 })
+
+// References (Sprint 4 updates)
+//
+// Title: supertest
+// Author: Forward Email (ladjs) and contributors
+// Date: (N/A)
+// Version: 7.2.2
+// Availability: https://github.com/forwardemail/supertest
+//
+// Title: sitemaps.org - Protocol
+// Author: sitemaps.org
+// Date: 21 November 2016
+// Version: Sitemap protocol 0.9
+// Availability: https://www.sitemaps.org/protocol.html

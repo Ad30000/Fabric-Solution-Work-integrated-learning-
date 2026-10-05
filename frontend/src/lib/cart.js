@@ -55,3 +55,11 @@ export function addToStoredCart(product, quantity = 1, variant = null) {
   window.dispatchEvent(new Event('cartUpdated'))
   return nextQuantity
 }
+
+// References (Sprint 4 updates)
+//
+// Title: Window: localStorage property - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage

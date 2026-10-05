@@ -64,3 +64,17 @@ main().catch((err) => {
   console.error(err.message)
   process.exit(1)
 })
+
+// References (Sprint 4 updates)
+//
+// Title: Listen for events
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Online Payments API
+// Availability: https://developer.yoco.com/guides/online-payments/webhooks/listen-for-events
+//
+// Title: Using the Fetch API - Web APIs | MDN
+// Author: MDN contributors
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch

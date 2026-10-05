@@ -241,3 +241,29 @@ const trackOrder = async (req, res, next) => {
 }
 
 module.exports = { createOrder, trackOrder, TRACKING_NOT_FOUND }
+
+// References (Sprint 4 updates)
+//
+// Title: Model Querying - Basics | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/core-concepts/model-querying-basics/
+//
+// Title: Eager Loading | Sequelize
+// Author: Sequelize
+// Date: (N/A)
+// Version: Sequelize 6.37.8
+// Availability: https://sequelize.org/docs/v6/advanced-association-concepts/eager-loading/
+//
+// Title: Accepting a payment
+// Author: Yoco
+// Date: (N/A)
+// Version: Yoco Checkout API
+// Availability: https://developer.yoco.com/guides/online-payments
+//
+// Title: Authentication - OWASP Cheat Sheet Series
+// Author: OWASP Foundation
+// Date: (N/A)
+// Version: (N/A)
+// Availability: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
