@@ -7,6 +7,7 @@ Monorepo with a **React** frontend and a **Node.js / Express + MySQL** backend.
 - **Live site:** https://kzn-fasteners.onrender.com
 - **API:** https://kzn-fasteners-api.onrender.com (health check: `/api/health`)
 - **Repo:** https://github.com/Fabric-Solutions-WIL/KZN-Fastners-and-Fabrics
+- **Youtube Video:** https://www.youtube.com/watch?v=tddfRPD32GE
 
 > The free Render API sleeps after 15 idle minutes. The first request after that can take up to a minute; the site shows a "waking up" notice after 5 seconds.
 
