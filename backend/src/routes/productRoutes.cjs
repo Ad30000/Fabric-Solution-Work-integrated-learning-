@@ -36,6 +36,7 @@ router.put(
   authenticate,
   requireAdmin,
   validateProductId,
+  upload.single('image'),
   validateProductPayload,
   updateProduct
 )

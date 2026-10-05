@@ -57,7 +57,13 @@ function validateProductPayload(req, res, next) {
     }
   }
 
-  if (body.sale_price !== undefined && body.sale_price !== '' && body.price !== undefined) {
+  if (body.image_url !== undefined && body.image_url !== '' && body.image_url !== null) {
+    if (typeof body.image_url !== 'string' || !/^https:\/\/\S+$/i.test(body.image_url.trim()) || body.image_url.length > 500) {
+      errors.push('image_url must be an https:// link')
+    }
+  }
+
+  if (body.sale_price !== undefined && body.sale_price !== '' && Number(body.sale_price) > 0 && body.price !== undefined) {
     if (Number(body.sale_price) > Number(body.price)) {
       errors.push('sale_price cannot exceed price')
     }

@@ -49,6 +49,7 @@ const AdminProducts = () => {
     setShowModal(true);
   };
 
+  // formData is a FormData object built by the modal (it may contain a file)
   const handleSave = async (formData) => {
     const url = editingProduct
       ? `/api/products/${editingProduct.product_id}`
@@ -57,14 +58,14 @@ const AdminProducts = () => {
 
     const res = await fetch(url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify(formData),
+      credentials: 'include', // no Content-Type: the browser sets the multipart boundary
+      body: formData,
     });
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || 'Save failed');
+      const detail = Array.isArray(err.errors) ? `: ${err.errors.join(', ')}` : '';
+      throw new Error((err.message || 'Save failed') + detail);
     }
 
     setShowModal(false);
@@ -123,8 +124,9 @@ export default AdminProducts;
 
 /* ============ Product Card ============ */
 const ProductCard = ({ product, onEdit, onDelete }) => {
-  const price = Number(product.sale_price || product.price);
-  const original = product.on_sale && product.sale_price ? Number(product.price) : null;
+  const onSale = product.on_sale && Number(product.sale_price) > 0;
+  const price = Number(onSale ? product.sale_price : product.price);
+  const original = onSale ? Number(product.price) : null;
 
   return (
     <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
@@ -196,23 +198,49 @@ const ProductCard = ({ product, onEdit, onDelete }) => {
 };
 
 /* ============ Product Modal ============ */
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 const ProductModal = ({ product, onClose, onSave }) => {
   const isEdit = Boolean(product);
 
   const [form, setForm] = useState({
     name: product?.name || '',
-    category: product?.category_id || 'Fabrics',
+    category_id: product?.category_id ? String(product.category_id) : '',
     stock_quantity: product?.stock_quantity ?? 0,
     description: product?.description || '',
     image_url: product?.image_url || '',
-    price: product?.price || 0,
-    sale_price: product?.sale_price || 0,
-    featured: product?.featured || false,
-    on_sale: product?.on_sale || false,
+    price: product?.price ?? '',
+    sale_price: Number(product?.sale_price) > 0 ? product.sale_price : '',
+    featured: Boolean(product?.featured),
+    on_sale: Boolean(product?.on_sale),
   });
+  const [categories, setCategories] = useState([]);
+  const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Real categories from the database (so the product lands in the right
+  // section of the shop)
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/categories')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list) => {
+        if (!cancelled) setCategories(Array.isArray(list) ? list : []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Free the preview's memory when it changes or the modal closes
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const update = (field) => (e) => {
     const value =
@@ -220,17 +248,58 @@ const ProductModal = ({ product, onClose, onSave }) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const handleFile = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setError('Please choose a JPG, PNG or WebP image.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError('That image is larger than 5 MB. Please choose a smaller one.');
+      e.target.value = '';
+      return;
+    }
+    setError('');
+    setImageFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const clearFile = () => {
+    setImageFile(null);
+    setPreviewUrl('');
+  };
+
+  const shownImage = previewUrl || form.image_url;
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    if (form.on_sale && !(Number(form.sale_price) > 0)) {
+      setError('Enter a sale price, or untick "On Sale".');
+      return;
+    }
+    if (Number(form.sale_price) > Number(form.price)) {
+      setError('The sale price cannot be more than the normal price.');
+      return;
+    }
+
+    const data = new FormData();
+    data.append('name', form.name.trim());
+    data.append('description', form.description);
+    data.append('price', String(form.price));
+    data.append('sale_price', form.sale_price === '' ? '' : String(form.sale_price));
+    data.append('stock_quantity', String(form.stock_quantity));
+    data.append('category_id', form.category_id);
+    data.append('featured', String(form.featured));
+    data.append('on_sale', String(form.on_sale));
+    if (imageFile) data.append('image', imageFile);
+    else data.append('image_url', form.image_url.trim());
+
     setSaving(true);
     try {
-      await onSave({
-        ...form,
-        price: Number(form.price),
-        sale_price: Number(form.sale_price),
-        stock_quantity: Number(form.stock_quantity),
-      });
+      await onSave(data);
     } catch (err) {
       setError(err.message || 'Failed to save');
     } finally {
@@ -263,17 +332,21 @@ const ProductModal = ({ product, onClose, onSave }) => {
             />
           </Field>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Category" required>
               <select
-                value={form.category}
-                onChange={update('category')}
+                required
+                aria-label="Category"
+                value={form.category_id}
+                onChange={update('category_id')}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
               >
-                <option value="Fabrics">Fabrics</option>
-                <option value="Leather">Leather</option>
-                <option value="Fasteners">Fasteners</option>
-                <option value="Foam">Foam</option>
+                <option value="">Choose...</option>
+                {categories.map((c) => (
+                  <option key={c.category_id} value={String(c.category_id)}>
+                    {c.name}
+                  </option>
+                ))}
               </select>
             </Field>
 
@@ -299,18 +372,51 @@ const ProductModal = ({ product, onClose, onSave }) => {
             />
           </Field>
 
-          <Field label="Image URL" required>
-            <input
-              type="url"
-              required
-              placeholder="https://..."
-              value={form.image_url}
-              onChange={update('image_url')}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm placeholder-gray-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
-            />
+          <Field label="Product Image">
+            <div className="flex items-start gap-4">
+              <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md border border-gray-200 bg-gray-50">
+                {shownImage ? (
+                  <img src={shownImage} alt="Product preview" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="text-xs text-gray-400">No image</span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <label className="inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                  {imageFile ? 'Choose a different photo' : 'Upload photo'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFile}
+                    aria-label="Upload product photo"
+                    className="sr-only"
+                  />
+                </label>
+                {imageFile ? (
+                  <p className="text-xs text-gray-500">
+                    {imageFile.name}{' '}
+                    <button type="button" onClick={clearFile} className="text-red-600 underline">
+                      remove
+                    </button>
+                  </p>
+                ) : (
+                  <p className="text-xs text-gray-500">JPG, PNG or WebP, up to 5 MB</p>
+                )}
+                {!imageFile && (
+                  <input
+                    type="url"
+                    aria-label="Image link"
+                    placeholder="...or paste an image link (https://)"
+                    value={form.image_url}
+                    onChange={update('image_url')}
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm placeholder-gray-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                  />
+                )}
+              </div>
+            </div>
           </Field>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Price (R)" required>
               <input
                 type="number"
@@ -328,6 +434,7 @@ const ProductModal = ({ product, onClose, onSave }) => {
                 type="number"
                 step="0.01"
                 min="0"
+                placeholder="Only if on sale"
                 value={form.sale_price}
                 onChange={update('sale_price')}
                 className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
@@ -335,7 +442,7 @@ const ProductModal = ({ product, onClose, onSave }) => {
             </Field>
           </div>
 
-          <div className="flex items-center gap-6 pt-1">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
