@@ -1,6 +1,6 @@
 // Vite, (N/A)
 const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:4000/api'
+  import.meta.env.VITE_API_URL || '/api'
 
 // Render's free plan puts the API to sleep after 15 idle minutes and it
 // takes up to ~50 seconds to wake, so a 10-second limit made the first

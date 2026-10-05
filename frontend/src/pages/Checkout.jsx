@@ -25,6 +25,8 @@ export default function Checkout() {
 
   // POPIA: personal information is only submitted with explicit consent
   const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -33,7 +35,10 @@ export default function Checkout() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!consent) return; // the browser also blocks submit (required checkbox)
+    if (submitting) return; // stops double-clicks creating two orders
 
+    setSubmitting(true);
+    setError('');
     try {
       const orderPayload = {
         items: cartItems.map((item) => ({
@@ -63,11 +68,15 @@ export default function Checkout() {
         body: JSON.stringify(orderPayload),
       });
 
-      // clearCart();
+      if (!res.redirectUrl) {
+        throw new Error('Payment could not be started. Please try again.');
+      }
+      // Leave the button disabled while the browser goes to Yoco
       window.location.href = res.redirectUrl;
     } catch (err) {
       console.error(err);
-      alert(err.message || 'Something went wrong placing your order.');
+      setError(err.message || 'Something went wrong placing your order.');
+      setSubmitting(false);
     }
   };
 
@@ -189,13 +198,20 @@ export default function Checkout() {
             </p>
           </div>
 
+          {error && (
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-md p-4 text-sm">
+              {error}
+            </div>
+          )}
+
           {/* Pay Now button */}
           <button
             type="submit"
             form="checkout-form"
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-md transition text-base"
+            disabled={submitting || cartItems.length === 0}
+            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-md transition text-base disabled:opacity-60"
           >
-            Pay Now
+            {submitting ? 'Redirecting to Yoco...' : 'Pay Now'}
           </button>
         </div>
 

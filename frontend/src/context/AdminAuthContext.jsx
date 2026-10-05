@@ -5,7 +5,7 @@ const AdminAuthContext = createContext();
 
 // ⚠️ Change this to match your backend URL
 // Same convention as src/api/products.js: VITE_API_URL already includes /api
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 export const AdminAuthProvider = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);

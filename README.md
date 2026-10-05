@@ -236,6 +236,22 @@ sharing the site.
 
 `frontend/vercel.json` is kept for anyone deploying to Vercel instead.
 
+### Yoco payments
+
+1. In the Yoco app go to **Sales → Payment Gateway** and copy the **secret key**
+   (`sk_test_...` while testing, `sk_live_...` to take real money).
+2. On the Render API service set `YOCO_SECRET_KEY` and
+   `FRONTEND_URL=https://kzn-fasteners.onrender.com` (where customers return after paying).
+3. Register the webhook once per key (from `backend/`, with `YOCO_SECRET_KEY` set in the terminal):
+   `npm run yoco:webhook -- https://kzn-fasteners-api.onrender.com/api/webhooks/yoco`
+   and put the printed `whsec_...` value in `YOCO_WEBHOOK_SECRET` on Render.
+   `npm run yoco:webhook -- --list` shows what is registered.
+4. Test card (test keys only): `4111 1111 1111 1111`, any future expiry, any CVV.
+
+The webhook is what marks an order **Paid** and takes the stock off, so an
+order that stays *Pending* after a successful payment means the webhook secret
+or URL is wrong (check the API logs for `Rejected Yoco webhook`).
+
 ### Legal pages, SEO and analytics
 
 - **Terms & Conditions** (`/terms`) and **Privacy Policy** (`/privacy`),
