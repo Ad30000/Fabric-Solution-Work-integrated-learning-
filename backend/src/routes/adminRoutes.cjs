@@ -21,6 +21,12 @@ const {
   getInventoryAudit,
 } = require('../controllers/inventoryController.cjs')
 const { getReconciliation } = require('../controllers/paymentController.cjs')
+const {
+  listPrivacyRequests,
+  updatePrivacyRequest,
+  exportPrivacyData,
+  erasePrivacyData,
+} = require('../controllers/privacyController.cjs')
 
 const router = express.Router()
 
@@ -55,5 +61,11 @@ router.get('/inventory/:productId/audit', getInventoryAudit)
 
 // Payments (Sprint 3)
 router.get('/payments/reconciliation', getReconciliation)
+
+// POPIA data-subject requests
+router.get('/privacy-requests', listPrivacyRequests)
+router.patch('/privacy-requests/:id', updatePrivacyRequest)
+router.get('/privacy-requests/:id/export', exportPrivacyData)
+router.post('/privacy-requests/:id/erase', erasePrivacyData)
 
 module.exports = router

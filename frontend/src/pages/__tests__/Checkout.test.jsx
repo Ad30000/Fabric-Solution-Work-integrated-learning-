@@ -42,6 +42,9 @@ describe('Checkout POPIA consent', () => {
     await user.click(consent)
     await user.click(screen.getByRole('button', { name: 'Pay Now' }))
     expect(apiFetch).toHaveBeenCalledWith('/api/orders', expect.objectContaining({ method: 'POST' }))
+    // the consent is sent so the server can record it with the order
+    const body = JSON.parse(vi.mocked(apiFetch).mock.calls[0][1].body)
+    expect(body.popia_consent).toBe(true)
   })
 })
 

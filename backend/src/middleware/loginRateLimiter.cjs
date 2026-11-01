@@ -44,9 +44,21 @@ const orderTrackingRateLimiter = rateLimit({
   handler: json429('Too many attempts for this order. Please try again in 15 minutes.'),
 })
 
+// POPIA request form: 5 submissions per IP per hour (stops spam/abuse)
+const privacyRequestRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `privacy:${clientIp(req)}`,
+  validate: { keyGeneratorIpFallback: false, xForwardedForHeader: false },
+  handler: json429('Too many requests. Please try again later or email us.'),
+})
+
 module.exports = {
   adminLoginRateLimiter,
   orderTrackingRateLimiter,
+  privacyRequestRateLimiter,
   clientIp,
 }
 

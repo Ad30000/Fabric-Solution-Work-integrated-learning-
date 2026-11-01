@@ -33,10 +33,12 @@ describe('Footer contact details and legal links', () => {
     )
   })
 
-  test('links to the Terms and Privacy pages', () => {
+  test('links to the Terms, Privacy, privacy request and sitemap pages', () => {
     renderFooter()
-    expect(screen.getByRole('link', { name: /terms & conditions/i })).toHaveAttribute('href', '/terms')
+    expect(screen.getByRole('link', { name: /terms of service/i })).toHaveAttribute('href', '/terms')
     expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+    expect(screen.getByRole('link', { name: /your privacy rights/i })).toHaveAttribute('href', '/privacy/request')
+    expect(screen.getByRole('link', { name: /^sitemap$/i })).toHaveAttribute('href', '/sitemap')
   })
 
   test('no old placeholder contact details remain', () => {

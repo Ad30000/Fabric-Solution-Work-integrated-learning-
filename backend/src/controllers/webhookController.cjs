@@ -1,84 +1,41 @@
-const crypto = require('crypto')
+// src/controllers/webhookController.cjs
+// Payment webhooks. The provider-specific parts (signature check, event
+// format) live in the payment gateway STRATEGY (services/payments), so this
+// controller only applies the result to the order.
 const {
   Order,
   OrderStatusHistory,
   PaymentTransaction,
 } = require('../models/index.cjs')
 const { decrementStockForOrder } = require('../services/stockService.cjs')
+const { transitionOrder, canTransition } = require('../services/orderStatus.cjs')
+const { getPaymentGateway } = require('../services/payments/index.cjs')
+const { verifyStandardWebhook, signWebhook } = require('../services/payments/YocoGateway.cjs')
 
-// Yoco signs webhooks the "Standard Webhooks" way (developer.yoco.com ->
-// Webhooks -> Verifying the events):
-//   signed content = `${webhook-id}.${webhook-timestamp}.${raw body}`
-//   key            = base64-decode(secret without the "whsec_" prefix)
-//   header         = "v1,<base64 HMAC-SHA256>" (space-separated list)
-// The secret comes back ONCE when the webhook is registered
-// (npm run yoco:webhook -- <url>) and goes in YOCO_WEBHOOK_SECRET.
-const TIMESTAMP_TOLERANCE_SECONDS = 5 * 60
+// Kept for the existing tests and scripts: verifyWebhook(headers, body, secret)
+const verifyWebhook = (headers, rawBody, secret, now) => verifyStandardWebhook(headers, rawBody, secret, now)
 
-function webhookKey(secret) {
-  const value = String(secret || '').trim()
-  const encoded = value.startsWith('whsec_') ? value.slice('whsec_'.length) : value
-  return Buffer.from(encoded, 'base64')
-}
+const OUTCOME_STATUS = { paid: 'Paid', failed: 'Failed' }
 
-function signWebhook(secret, id, timestamp, rawBody) {
-  return crypto
-    .createHmac('sha256', webhookKey(secret))
-    .update(`${id}.${timestamp}.${rawBody}`)
-    .digest('base64')
-}
-
-function safeEqual(a, b) {
-  const left = Buffer.from(a)
-  const right = Buffer.from(b)
-  return left.length === right.length && crypto.timingSafeEqual(left, right)
-}
-
-// Returns null when valid, otherwise the reason it was rejected
-function verifyWebhook(headers, rawBody, secret, now = Date.now()) {
-  const id = headers['webhook-id']
-  const timestamp = headers['webhook-timestamp']
-  const signatureHeader = headers['webhook-signature']
-  if (!id || !timestamp || !signatureHeader) return 'Missing signature'
-
-  const seconds = Number(timestamp)
-  if (!Number.isFinite(seconds) || Math.abs(now / 1000 - seconds) > TIMESTAMP_TOLERANCE_SECONDS) {
-    return 'Stale or invalid timestamp'
-  }
-
-  const expected = signWebhook(secret, id, timestamp, rawBody)
-  const matches = String(signatureHeader)
-    .split(' ')
-    .map((entry) => entry.split(',')[1] || '')
-    .some((candidate) => safeEqual(candidate, expected))
-  return matches ? null : 'Invalid signature'
-}
-
-const PAYMENT_EVENT_STATUS = {
-  'payment.succeeded': 'Paid',
-  'payment.failed': 'Failed',
-  'payment.cancelled': 'Failed',
-}
-
-// Idempotent: Yoco retries webhooks, so only insert each payment id once.
+// Idempotent: providers retry webhooks, so only insert each payment id once.
 // Never lets a logging problem break the webhook response.
-async function recordPaymentTransaction(type, data, orderId) {
-  const status = PAYMENT_EVENT_STATUS[type]
-  if (!status || !data?.id) return
+async function recordPaymentTransaction(event, orderId) {
+  const status = OUTCOME_STATUS[event.outcome]
+  if (!status || !event.paymentId) return
   try {
     const existing = await PaymentTransaction.findOne({
-      where: { yoco_payment_id: data.id },
+      where: { yoco_payment_id: event.paymentId },
     })
     if (existing) return
     await PaymentTransaction.create({
-      yoco_payment_id: data.id,
+      yoco_payment_id: event.paymentId,
       order_id: orderId,
-      amount: (Number(data.amount || 0) / 100).toFixed(2), // Yoco sends cents
+      amount: event.amount.toFixed(2),
       status,
-      gateway_created_at: data.createdDate || data.created_at || new Date(),
+      gateway_created_at: event.createdAt || new Date(),
     })
   } catch (err) {
-    console.error('Could not record payment transaction', data?.id, err.message)
+    console.error('Could not record payment transaction', event.paymentId, err.message)
   }
 }
 
@@ -90,101 +47,85 @@ async function logStatus(orderId, status, note) {
   }
 }
 
+async function findOrder(event) {
+  let order = null
+  if (event.orderId) order = await Order.findByPk(event.orderId)
+  if (!order && event.checkoutId) {
+    order = await Order.findOne({ where: { yoco_payment_id: event.checkoutId } })
+  }
+  return order
+}
+
 const yocoWebhook = async (req, res) => {
   try {
+    const gateway = getPaymentGateway('yoco')
     const rawBody = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : ''
-    const secret = process.env.YOCO_WEBHOOK_SECRET
 
     if (!req.headers['webhook-signature']) {
       return res.status(401).json({ message: 'Missing signature' })
     }
-    if (!secret) {
+    if (!gateway.isWebhookConfigured) {
       console.error('YOCO_WEBHOOK_SECRET is not set - cannot verify Yoco webhooks')
       return res.status(500).json({ message: 'Webhook not configured' })
     }
 
-    const rejection = verifyWebhook(req.headers, rawBody, secret)
+    const rejection = gateway.verifyWebhook(req.headers, rawBody)
     if (rejection) {
-      console.warn(`Rejected Yoco webhook: ${rejection}`)
+      console.warn(`Rejected ${gateway.name} webhook: ${rejection}`)
       return res.status(401).json({ message: rejection })
     }
 
-    const { type, payload: data } = JSON.parse(rawBody)
-
-    // Our checkout puts orderId in the metadata; Yoco also adds checkoutId,
-    // which we saved on the order when the checkout was created.
-    const orderId = data?.metadata?.orderId
-    const checkoutId = data?.metadata?.checkoutId
-    let order = null
-    if (orderId) order = await Order.findByPk(orderId)
-    if (!order && checkoutId) {
-      order = await Order.findOne({ where: { yoco_payment_id: checkoutId } })
-    }
-    if (!orderId && !checkoutId) {
+    const event = gateway.parseWebhookEvent(rawBody)
+    if (!event.orderId && !event.checkoutId) {
       return res.status(400).json({ message: 'Missing orderId in metadata' })
     }
+    const order = await findOrder(event)
     if (!order) {
       return res.status(404).json({ message: 'Order not found' })
     }
 
-    // Sprint 3: persist every Yoco payment event so the admin payment
-    // reconciliation screen compares real gateway data with order records.
-    await recordPaymentTransaction(type, data, order.order_id)
+    // Every payment event is stored for the admin reconciliation screen
+    await recordPaymentTransaction(event, order.order_id)
 
-    // Idempotency guard — don't re-decrement on duplicate webhooks
+    // Idempotency guard: don't take stock twice on a repeated webhook
     if (order.status === 'Paid') {
       return res.status(200).json({ message: 'Order already marked paid' })
     }
 
-    switch (type) {
-      case 'payment.succeeded': {
-        const sequelize = Order.sequelize
-
-        try {
-          await sequelize.transaction(async (t) => {
-            // 1) Update order status
-            order.status = 'Paid'
-            order.yoco_payment_id = data.id || order.yoco_payment_id
-            await order.save({ transaction: t })
-
-            await OrderStatusHistory.create(
-              {
-                order_id: order.order_id,
-                status: 'Paid',
-                note: 'Payment confirmed by Yoco',
-              },
-              { transaction: t }
-            )
-
-            // 2) Atomically decrement stock for every item
-            await decrementStockForOrder(order.order_id, t)
-          })
-
-          return res.status(200).json({ message: 'Order paid, stock decremented' })
-        } catch (err) {
-          console.error('Stock decrement failed for order', order.order_id, err)
-
-          // Roll back the order status to Failed so we don't leave it as Paid
-          await order.update({ status: 'Failed' })
-          await logStatus(order.order_id, 'Failed', 'Stock unavailable after payment')
-
-          return res.status(200).json({
-            message: 'Order failed: stock unavailable',
-            reason: err.message,
-          })
-        }
+    if (event.outcome === 'paid') {
+      if (!canTransition(order.status, 'Paid')) {
+        return res.status(200).json({ message: `Ignored: order is already ${order.status}` })
       }
-
-      case 'payment.failed':
-      case 'payment.cancelled':
-        order.status = 'Failed'
-        await order.save()
-        await logStatus(order.order_id, 'Failed', `Yoco event: ${type}`)
-        return res.status(200).json({ message: 'Order marked failed' })
-
-      default:
-        return res.status(200).json({ message: 'Ignored event type' })
+      const previousStatus = order.status
+      try {
+        await Order.sequelize.transaction(async (t) => {
+          await transitionOrder(order, 'Paid', {
+            note: `Payment confirmed by ${gateway.name}`,
+            transaction: t,
+            changes: { yoco_payment_id: event.paymentId || order.yoco_payment_id },
+          })
+          // All-or-nothing stock decrement for every item
+          await decrementStockForOrder(order.order_id, t)
+        })
+        return res.status(200).json({ message: 'Order paid, stock decremented' })
+      } catch (err) {
+        console.error('Could not complete paid order', order.order_id, err)
+        // The transaction rolled back, so the saved status is still the old one
+        order.status = previousStatus
+        await order.update({ status: 'Failed' })
+        await logStatus(order.order_id, 'Failed', 'Stock unavailable after payment')
+        return res.status(200).json({ message: 'Order failed: stock unavailable', reason: err.message })
+      }
     }
+
+    if (event.outcome === 'failed') {
+      if (canTransition(order.status, 'Failed')) {
+        await transitionOrder(order, 'Failed', { note: `${gateway.name} event: ${event.eventType}` })
+      }
+      return res.status(200).json({ message: 'Order marked failed' })
+    }
+
+    return res.status(200).json({ message: 'Ignored event type' })
   } catch (error) {
     console.error('Webhook error:', error)
     return res.status(500).json({ message: 'Webhook processing failed' })

@@ -38,7 +38,7 @@ const sections = [
     body: (
       <p>
         By using this website, requesting a quote or placing an order, you agree
-        to these Terms and Conditions and to our{' '}
+        to these Terms of Service and to our{' '}
         <Link to="/privacy">Privacy Policy</Link>. If you do not agree, please do
         not use the website. Nothing in these terms limits any right you have
         under the Consumer Protection Act 68 of 2008 (CPA) or ECTA.
@@ -222,7 +222,7 @@ const sections = [
 export default function Terms() {
   return (
     <LegalPage
-      title="Terms and Conditions"
+      title="Terms of Service"
       intro={`These terms apply to your use of the ${BUSINESS.name} website and to all quotes and orders placed through it.`}
       sections={sections}
     />

@@ -209,6 +209,8 @@ Never commit `.env` files; `.gitignore` blocks them. Use the `.env.example` file
 | `npm run test:features` | End-to-end smoke test against a running API |
 | `npm run admin:password -- <email>` | Create or reset an admin with a strong random password (printed once) |
 | `npm run yoco:webhook -- <url>` | Register the Yoco webhook and print its secret (`--list`, `--delete <id>`) |
+| `npm run test:coverage` | Tests with the coverage report and minimum coverage check |
+| `npm run privacy:retention` | POPIA clean-up: removes personal details from quotes older than 24 months and orders older than 5 years |
 
 ### Frontend (`cd frontend`)
 
@@ -217,6 +219,7 @@ Never commit `.env` files; `.gitignore` blocks them. Use the `.env.example` file
 | `npm run dev` | Dev server on port 5173 |
 | `npm run build` | Production build into `dist/` |
 | `npm test` / `npm run test:watch` | Vitest |
+| `npm run test:coverage` | Vitest with coverage and minimum coverage check (used by CI) |
 | `npm run lint` | ESLint |
 
 ---
@@ -225,8 +228,10 @@ Never commit `.env` files; `.gitignore` blocks them. Use the `.env.example` file
 
 ```bash
 cd backend  && npm test -- --coverage
-cd frontend && npm test
+cd frontend && npm run test:coverage
 ```
+
+**Test counts (November 2026):** 129 backend tests in 22 suites and 84 frontend tests in 23 files. Both apps have minimum coverage thresholds (backend: `jest.coverageThreshold` in `backend/package.json`; frontend: `test.coverage.thresholds` in `frontend/vite.config.js`), so CI fails if coverage drops. Raise the thresholds as more tests are added; new features should come with tests.
 
 - **Backend:** API tests with mocked models: products and image uploads, colours, checkout, Yoco webhook signatures, quotes, order tracking, inventory, rate limits, sitemap, security, and a regression suite that fails if an earlier sprint's routes are removed.
 - **Frontend:** page and component tests: product colours, cart, checkout consent, quotes, order tracking, admin login, admin product form, mobile admin menu, cookie banner, legal pages, 404.
@@ -376,17 +381,22 @@ Every change is logged with the admin, the old and new quantity, and the time.
   - Stock is decremented atomically, so it never goes negative.
 - **Uploads:** image types only, 5 MB limit, files kept in memory and sent straight to Cloudinary.
 - **Headers and validation:** Helmet, CORS allowlist, request-size limits, validated product and query input, and generic 500 errors in production.
-- **POPIA:**
-  - Checkout and quote forms require consent to the Terms and Privacy Policy.
+- **POPIA:** (full checklist in [`docs/POPIA-COMPLIANCE.md`](docs/POPIA-COMPLIANCE.md))
+  - Checkout and quote forms require consent to the Terms of Service and Privacy Policy, and the API refuses an order or quote without it.
+  - Each order and quote stores when consent was given and which Privacy Policy version applied.
+  - Customers can ask for a copy, correction or deletion of their data at `/privacy/request`. Admins handle requests under **Admin → Privacy requests** (download data as JSON, erase personal details, record the outcome).
+  - Retention: personal details are removed from unconverted quotes after 24 months and from orders after 5 years (`npm run privacy:retention`).
   - Analytics only run after consent.
-  - The Privacy Policy covers data subject rights and the Information Regulator.
+  - The Privacy Policy covers data subject rights, retention periods and the Information Regulator.
 - **Legal pages:** written for POPIA, ECTA (s43 disclosures, s44 cooling-off) and the CPA. Business details live in `frontend/src/lib/siteConfig.js`. **The business owner should review them before go-live.**
 - **SEO:**
   - `robots.txt` blocks `/admin`, `/cart`, `/checkout` and `/api/`.
   - `sitemap.xml` is generated live from active products.
   - Every page sets its own title.
   - `index.html` has schema.org business details and Open Graph tags (logo preview when shared).
+  - A human-readable sitemap page is at `/sitemap` (linked in the footer).
   - Submit `https://kzn-fasteners.onrender.com/sitemap.xml` in Google Search Console.
+- **Design patterns:** payment Strategy + Adapter + Factory, an order State machine, a service layer and middleware chain. See [`docs/DESIGN-PATTERNS.md`](docs/DESIGN-PATTERNS.md).
 
 ---
 

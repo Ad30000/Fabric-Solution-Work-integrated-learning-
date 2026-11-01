@@ -167,12 +167,28 @@ const sections = [
     id: 'retention',
     heading: 'How long we keep it',
     body: (
-      <p>
-        We keep order and payment records for as long as the law requires (for
-        example, tax records are generally kept for five years), and quote
-        requests for as long as needed to respond and follow up. Information we
-        no longer need is deleted or de-identified.
-      </p>
+      <>
+        <p>We keep personal information only for as long as we need it:</p>
+        <ul>
+          <li>
+            <strong>Quote requests</strong> that do not become orders: 24 months,
+            then your name and contact details are removed automatically.
+          </li>
+          <li>
+            <strong>Orders and payment records</strong>: 5 years, as tax law
+            requires, then your name, contact details and delivery address are
+            removed. Order totals stay for our financial records.
+          </li>
+          <li>
+            <strong>Privacy requests</strong>: kept as a record that we answered
+            them.
+          </li>
+        </ul>
+        <p>
+          When you place an order or request a quote we also record the date you
+          gave consent and which version of this policy applied.
+        </p>
+      </>
     ),
   },
   {
@@ -203,8 +219,11 @@ const sections = [
           <li>lodge a complaint with the Information Regulator.</li>
         </ul>
         <p>
-          To make a request, email {email}. We may ask you to confirm your
-          identity before acting on it.
+          To make a request, use our{' '}
+          <Link to="/privacy/request">privacy request form</Link> or email{' '}
+          {email}. We respond within 30 days and may ask you to confirm your
+          identity first. Order records we must keep for tax purposes are kept
+          until the 5-year period ends, then removed.
         </p>
       </>
     ),
@@ -248,7 +267,7 @@ const sections = [
         <p>
           We may update this policy from time to time. The latest version is
           always on this page, with the date shown above. See also our{' '}
-          <Link to="/terms">Terms and Conditions</Link>.
+          <Link to="/terms">Terms of Service</Link>.
         </p>
       </>
     ),

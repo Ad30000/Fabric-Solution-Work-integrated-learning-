@@ -19,6 +19,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.js',
     css: false,
+    // `npm run test:coverage` (CI) fails if coverage drops below these
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/**/__tests__/**', 'src/test/**', 'src/main.jsx'],
+      thresholds: { statements: 60, branches: 48, functions: 57, lines: 60 },
+    },
   },
 })
 

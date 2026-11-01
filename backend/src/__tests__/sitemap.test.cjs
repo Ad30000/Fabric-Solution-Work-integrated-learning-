@@ -23,7 +23,7 @@ describe('GET /api/sitemap.xml', () => {
     expect(res.statusCode).toBe(200)
     expect(res.headers['content-type']).toMatch(/application\/xml/)
     expect(res.text).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>/)
-    for (const path of ['/', '/products', '/quote', '/track-order', '/terms', '/privacy', '/products/3', '/products/7']) {
+    for (const path of ['/', '/products', '/quote', '/track-order', '/terms', '/privacy', '/privacy/request', '/sitemap', '/products/3', '/products/7']) {
       expect(res.text).toContain(`<loc>https://kzn-fasteners.onrender.com${path}</loc>`)
     }
     expect(Product.findAll).toHaveBeenCalledWith(

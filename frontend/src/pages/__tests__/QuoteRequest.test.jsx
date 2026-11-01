@@ -59,6 +59,7 @@ describe('Sprint 3 quote request form', () => {
       phone: '0821234567',
       message: 'Bulk order for a workshop',
       submission_channel: 'Website',
+      popia_consent: true,
       items: [
         { product_id: 1, quantity: 2 },
         { product_id: 8, quantity: 4 },

@@ -19,6 +19,9 @@ import AdminInventory from './pages/AdminInventory'
 import AdminPayments from './pages/AdminPayments'
 import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
+import PrivacyRequest from './pages/PrivacyRequest'
+import Sitemap from './pages/Sitemap'
+import AdminPrivacy from './pages/AdminPrivacy'
 import NotFound from './pages/NotFound'
 import AnalyticsTracker from './components/AnalyticsTracker'
 import CookieConsent from './components/CookieConsent'
@@ -64,6 +67,8 @@ function App() {
           {/* Legal pages */}
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/privacy/request" element={<PrivacyRequest />} />
+          <Route path="/sitemap" element={<Sitemap />} />
           {/* Any other URL */}
           <Route path="*" element={<NotFound />} />
 
@@ -77,6 +82,7 @@ function App() {
         <Route path="/admin/quotes" element={<AdminQuotes />} />
         <Route path="/admin/inventory" element={<AdminInventory />} />
         <Route path="/admin/payments" element={<AdminPayments />} />
+        <Route path="/admin/privacy" element={<AdminPrivacy />} />
       </Routes>
       </AdminAuthProvider>
       </CartProvider>

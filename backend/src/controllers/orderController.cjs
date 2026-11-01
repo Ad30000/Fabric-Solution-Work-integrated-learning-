@@ -5,7 +5,8 @@ const {
   Product,
 } = require('../models/index.cjs')
 const { trackingStage } = require('../services/orderStatus.cjs')
-const yocoService = require('../services/yocoService.cjs')
+const { getPaymentGateway } = require('../services/payments/index.cjs')
+const { requireConsent, consentRecord } = require('../services/privacyService.cjs')
 const { effectivePrice } = require('../services/pricing.cjs')
 const {
   activeVariantsByProduct,
@@ -24,6 +25,13 @@ const createOrder = async (req, res, next) => {
 
     if (!delivery_address) {
       return res.status(400).json({ message: 'Delivery address is required' })
+    }
+
+    // POPIA: personal information is only processed with explicit consent
+    try {
+      requireConsent(req.body)
+    } catch (error) {
+      return res.status(error.status).json({ message: error.message })
     }
 
     // 1) Fetch all products (and their colours) in one go
@@ -96,6 +104,7 @@ const createOrder = async (req, res, next) => {
           status: 'Pending',
           total_amount: total.toFixed(2),
           delivery_address,
+          ...consentRecord(),
         },
         { transaction: t }
       )
@@ -119,8 +128,9 @@ const createOrder = async (req, res, next) => {
       return order
     })
 
-    // 4) Create Yoco checkout using the SERVER-COMPUTED total
-    const yoco = await yocoService.createCheckout({
+    // 4) Create the hosted checkout (payment STRATEGY chosen by the factory)
+    //    using the SERVER-COMPUTED total
+    const yoco = await getPaymentGateway().createCheckout({
       amountInCents: Math.round(total * 100),
       orderId: result.order_id,
       customer,

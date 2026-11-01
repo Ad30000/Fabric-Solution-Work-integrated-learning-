@@ -12,6 +12,7 @@ import {
   LogOut,
   Menu,
   Package,
+  ShieldCheck,
   ShoppingCart,
   Store,
   X,
@@ -26,6 +27,7 @@ const ADMIN_NAV = [
   { to: '/admin/quotes', label: 'Quotes', icon: FileText },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
   { to: '/admin/payments', label: 'Payments', icon: CreditCard },
+  { to: '/admin/privacy', label: 'Privacy requests', icon: ShieldCheck },
 ]
 
 const linkClass = ({ isActive }) =>

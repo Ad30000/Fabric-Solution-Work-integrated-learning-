@@ -17,7 +17,7 @@ export default function ConsentCheckbox({ id, checked, onChange, required = fals
       <label htmlFor={id} className="text-sm text-gray-700">
         I agree to the{' '}
         <Link to="/terms" target="_blank" className="font-medium text-red-600 underline">
-          Terms &amp; Conditions
+          Terms of Service
         </Link>{' '}
         and consent to KZN Fasteners &amp; Fabrics processing my personal
         information as described in the{' '}

@@ -42,7 +42,7 @@ const red = { variant_id: 12, product_id: 1, color_name: 'Red', stock_quantity: 
 const customer = { fullName: 'Thandi', email: 't@example.com', phone: '0821234567' }
 
 function checkout(items) {
-  return request(app).post('/api/orders').send({ items, delivery_address: '1 Road, Durban', customer })
+  return request(app).post('/api/orders').send({ items, delivery_address: '1 Road, Durban', customer, popia_consent: true })
 }
 
 beforeEach(() => {
@@ -126,6 +126,7 @@ describe('quotes with colours', () => {
     models.QuoteRequest.create.mockResolvedValue({ quote_id: 7 })
     models.QuoteRequest.findByPk.mockResolvedValue({ quote_id: 7 })
     const res = await request(app).post('/api/quotes').send({
+      popia_consent: true,
       name: 'Thandi', phone: '0821234567',
       items: [{ product_id: 1, variant_id: 12, quantity: 2 }],
     })
@@ -138,6 +139,7 @@ describe('quotes with colours', () => {
 
   test('a quote for a product with colours needs a colour', async () => {
     const res = await request(app).post('/api/quotes').send({
+      popia_consent: true,
       name: 'Thandi', phone: '0821234567', items: [{ product_id: 1, quantity: 2 }],
     })
     expect(res.statusCode).toBe(400)

@@ -85,6 +85,20 @@ export const api = {
 
   // Admin — payments
   payments: () => adminRequest('/admin/payments/reconciliation'),
+
+  // POPIA — data-subject requests
+  createPrivacyRequest: (payload) =>
+    request('/privacy/requests', { method: 'POST', body: json(payload) }),
+  privacyRequests: (status) =>
+    adminRequest(`/admin/privacy-requests${status ? `?status=${encodeURIComponent(status)}` : ''}`),
+  updatePrivacyRequest: (id, status, adminNote) =>
+    adminRequest(`/admin/privacy-requests/${id}`, {
+      method: 'PATCH',
+      body: json({ status, admin_note: adminNote }),
+    }),
+  exportPrivacyData: (id) => adminRequest(`/admin/privacy-requests/${id}/export`),
+  erasePrivacyData: (id) =>
+    adminRequest(`/admin/privacy-requests/${id}/erase`, { method: 'POST', body: json({}) }),
 }
 
 // References (Sprint 4 updates)
