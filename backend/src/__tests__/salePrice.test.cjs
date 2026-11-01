@@ -33,6 +33,7 @@ test('checkout charges the sale price of an On Sale product', async () => {
     { product_id: 2, name: 'Staples', price: '50.00', sale_price: null, on_sale: false, stock_quantity: 10, is_active: true },
   ])
   const res = await request(app).post('/api/orders').send({
+    popia_consent: true,
     items: [{ product_id: 1, quantity: 2 }, { product_id: 2, quantity: 1 }],
     delivery_address: '1 Road',
     customer: { fullName: 'T', email: 't@x.co', phone: '082' },

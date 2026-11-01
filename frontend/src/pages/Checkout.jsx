@@ -48,6 +48,7 @@ export default function Checkout() {
           quantity: item.quantity,
         })),
         delivery_address: form.address,
+        popia_consent: consent, // POPIA: recorded with the order on the server
         customer: {
           fullName: form.fullName,
           email: form.email,

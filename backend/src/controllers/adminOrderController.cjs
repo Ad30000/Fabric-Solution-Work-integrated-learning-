@@ -4,11 +4,10 @@ const {
   sequelize,
   Order,
   OrderItem,
-  OrderStatusHistory,
   Product,
   QuoteRequest,
 } = require('../models/index.cjs')
-const { canTransition, ALLOWED_TRANSITIONS } = require('../config/orderStatus')
+const { ORDER_STATES, transitionOrder, InvalidTransitionError } = require('../services/orderStatus.cjs')
 
 /**
  * GET /api/admin/stats
@@ -133,6 +132,9 @@ const listOrders = async (req, res, next) => {
       quote_id: order.quote_id,
       total_amount: Number(order.total_amount),
       status: order.status,
+      // From the state machine, so the admin screen never offers a move the
+      // API would refuse
+      allowed_next: ORDER_STATES[order.status]?.next || [],
       delivery_address: order.delivery_address,
       yoco_payment_id: order.yoco_payment_id,
       items: (order.OrderItems || []).map((item) => ({
@@ -182,27 +184,12 @@ const updateOrderStatus = async (req, res, next) => {
       return res.status(404).json({ message: 'Order not found' })
     }
 
-    if (!canTransition(order.status, newStatus)) {
-      await transaction.rollback()
-      return res.status(400).json({
-        message: `Cannot transition from "${order.status}" to "${newStatus}".`,
-        allowedNext: ALLOWED_TRANSITIONS[order.status] || [],
-      })
-    }
-
-    order.status = newStatus
-    await order.save({ transaction })
-
-    // Sprint 3: every change feeds the customer order-tracking timeline
-    await OrderStatusHistory.create(
-      {
-        order_id: order.order_id,
-        status: newStatus,
-        note: note || null,
-        changed_by_admin_id: req.user?.user_id || null,
-      },
-      { transaction }
-    )
+    // State machine: rejects invalid moves and writes the tracking history
+    await transitionOrder(order, newStatus, {
+      note,
+      adminId: req.user?.user_id || null,
+      transaction,
+    })
 
     await transaction.commit()
 
@@ -210,9 +197,13 @@ const updateOrderStatus = async (req, res, next) => {
       message: 'Order status updated',
       order_id: order.order_id,
       status: order.status,
+      allowed_next: ORDER_STATES[order.status]?.next || [],
     })
   } catch (error) {
     await transaction.rollback()
+    if (error instanceof InvalidTransitionError) {
+      return res.status(400).json({ message: error.message, allowedNext: error.allowedNext })
+    }
     next(error)
   }
 }

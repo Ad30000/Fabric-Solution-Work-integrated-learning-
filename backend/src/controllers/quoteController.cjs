@@ -10,6 +10,7 @@ const {
   OrderItem,
   OrderStatusHistory,
 } = require('../models/index.cjs')
+const { requireConsent, consentRecord } = require('../services/privacyService.cjs')
 const {
   activeVariantsByProduct,
   resolveLineVariant,
@@ -82,6 +83,12 @@ const createQuote = async (req, res, next) => {
   if (items.length === 0) {
     return res.status(400).json({ message: 'Select at least one product.' })
   }
+  // POPIA: personal information is only processed with explicit consent
+  try {
+    requireConsent(req.body)
+  } catch (error) {
+    return res.status(error.status).json({ message: error.message })
+  }
 
   const transaction = await sequelize.transaction()
   try {
@@ -124,6 +131,7 @@ const createQuote = async (req, res, next) => {
         message: message || null,
         submission_channel: submissionChannel,
         status: 'New',
+        ...consentRecord(),
       },
       { transaction }
     )
@@ -294,6 +302,9 @@ const convertQuote = async (req, res, next) => {
         status: 'Pending',
         total_amount: Number(quote.admin_price).toFixed(2),
         delivery_address: null,
+        // the customer's consent was given on the quote
+        consent_at: quote.consent_at || null,
+        privacy_policy_version: quote.privacy_policy_version || null,
       },
       { transaction }
     )

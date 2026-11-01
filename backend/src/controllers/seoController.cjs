@@ -11,6 +11,8 @@ const STATIC_PAGES = [
   { path: '/track-order', changefreq: 'monthly', priority: '0.5' },
   { path: '/terms', changefreq: 'yearly', priority: '0.3' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+  { path: '/privacy/request', changefreq: 'yearly', priority: '0.3' },
+  { path: '/sitemap', changefreq: 'monthly', priority: '0.3' },
 ]
 
 function siteUrl() {

@@ -18,7 +18,8 @@ const DISPLAY_STATUSES = [
   'Failed',
 ]
 
-// Must match backend/src/services/orderStatus.cjs (Sprint 3 tracking rules):
+// The API sends each order's allowed next statuses (allowed_next) from the
+// order state machine. This copy is only a fallback for older API versions.
 // Pending → Paid → Shipped → Out for Delivery → Delivered
 //                          → Ready (collection) → Collected
 const ALLOWED_TRANSITIONS = {
@@ -29,7 +30,7 @@ const ALLOWED_TRANSITIONS = {
   Ready: ['Collected'],
   Delivered: [],
   Collected: [],
-  Failed: ['Pending'],
+  Failed: ['Pending', 'Paid'],
 }
 
 export default function AdminOrders() {
@@ -114,7 +115,7 @@ export default function AdminOrders() {
 
       setOrders((prev) =>
         prev.map((o) =>
-          o.order_id === orderId ? { ...o, status: data.status } : o
+          o.order_id === orderId ? { ...o, status: data.status, allowed_next: data.allowed_next } : o
         )
       )
     } catch (err) {
@@ -242,7 +243,7 @@ export default function AdminOrders() {
 /* ============== Order Card ============== */
 
 function OrderCard({ order, onStatusChange }) {
-  const allowedNext = ALLOWED_TRANSITIONS[order.status] || []
+  const allowedNext = order.allowed_next || ALLOWED_TRANSITIONS[order.status] || []
   const canChange = allowedNext.length > 0
 
   return (

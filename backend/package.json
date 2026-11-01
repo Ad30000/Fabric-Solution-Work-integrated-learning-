@@ -15,7 +15,9 @@
     "db:seed": "sequelize-cli db:seed:all",
     "test:features": "node scripts/feature-smoke.cjs",
     "admin:password": "node scripts/set-admin-password.cjs",
-    "yoco:webhook": "node scripts/register-yoco-webhook.cjs"
+    "yoco:webhook": "node scripts/register-yoco-webhook.cjs",
+    "privacy:retention": "node scripts/privacy-retention.cjs",
+    "test:coverage": "jest --runInBand --coverage"
   },
   "keywords": [],
   "author": "",
@@ -46,5 +48,23 @@
     "prettier": "^3.9.6",
     "sequelize-cli": "^6.6.5",
     "supertest": "^7.2.2"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "src/**/*.{cjs,js}",
+      "!src/migrations/**",
+      "!src/seeders/**",
+      "!src/scripts/**",
+      "!src/server.cjs",
+      "!src/__tests__/**"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 78,
+        "branches": 68,
+        "functions": 82,
+        "lines": 78
+      }
+    }
   }
 }

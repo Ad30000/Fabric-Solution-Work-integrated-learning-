@@ -62,6 +62,7 @@ describe('Sprint 3 quote request API', () => {
     })
 
     const response = await request(app).post('/api/quotes').send({
+      popia_consent: true,
       name: 'Anele Customer',
       contact: '0821234567',
       email: 'anele@example.com',
@@ -189,6 +190,8 @@ describe('Sprint 3 quote request API', () => {
         status: 'Pending',
         total_amount: '600.00',
         delivery_address: null,
+        consent_at: null,
+        privacy_policy_version: null,
       },
       { transaction: models.__transaction }
     )

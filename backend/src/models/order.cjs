@@ -33,6 +33,11 @@ module.exports = (sequelize) => {
       // Nullable since Sprint 3 (orders converted from quotes may not have one yet)
       delivery_address: { type: DataTypes.TEXT, allowNull: true },
       yoco_payment_id: { type: DataTypes.STRING(100), allowNull: true },
+      // POPIA: when consent was given, to which policy version, and when the
+      // personal details were removed (retention / deletion requests)
+      consent_at: { type: DataTypes.DATE, allowNull: true },
+      privacy_policy_version: { type: DataTypes.STRING(20), allowNull: true },
+      anonymised_at: { type: DataTypes.DATE, allowNull: true },
       created_at: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW,

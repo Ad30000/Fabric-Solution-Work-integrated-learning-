@@ -25,6 +25,11 @@ module.exports = (sequelize) => {
       },
       admin_price: { type: DataTypes.DECIMAL(10, 2), allowNull: true },
       sent_at: { type: DataTypes.DATE, allowNull: true },
+      // POPIA: when consent was given, to which policy version, and when the
+      // personal details were removed (retention / deletion requests)
+      consent_at: { type: DataTypes.DATE, allowNull: true },
+      privacy_policy_version: { type: DataTypes.STRING(20), allowNull: true },
+      anonymised_at: { type: DataTypes.DATE, allowNull: true },
       converted_order_id: { type: DataTypes.INTEGER, allowNull: true },
       created_at: {
         type: DataTypes.DATE,

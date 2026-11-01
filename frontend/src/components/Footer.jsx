@@ -129,10 +129,16 @@ export default function Footer() {
 
           <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px]">
             <Link to="/terms" className="text-gray-400 transition-colors hover:text-white">
-              Terms &amp; Conditions
+              Terms of Service
             </Link>
             <Link to="/privacy" className="text-gray-400 transition-colors hover:text-white">
               Privacy Policy
+            </Link>
+            <Link to="/privacy/request" className="text-gray-400 transition-colors hover:text-white">
+              Your Privacy Rights
+            </Link>
+            <Link to="/sitemap" className="text-gray-400 transition-colors hover:text-white">
+              Sitemap
             </Link>
             {analyticsConfigured() && (
               <button

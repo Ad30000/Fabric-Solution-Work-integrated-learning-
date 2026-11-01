@@ -23,7 +23,7 @@ const SECRET = `whsec_${Buffer.from('kzn-test-webhook-secret').toString('base64'
 process.env.YOCO_WEBHOOK_SECRET = SECRET
 
 const app = require('../app.cjs')
-const { Order, PaymentTransaction } = require('../models/index.cjs')
+const { Order, OrderStatusHistory, PaymentTransaction } = require('../models/index.cjs')
 const { decrementStockForOrder } = require('../services/stockService.cjs')
 const { verifyWebhook } = require('../controllers/webhookController.cjs')
 
@@ -110,6 +110,90 @@ test('accepts any matching signature in a space-separated list', () => {
   const headers = sign(body)
   headers['webhook-signature'] = `v1,bm90LXRoaXMtb25l ${headers['webhook-signature']}`
   expect(verifyWebhook(headers, body, SECRET)).toBeNull()
+})
+
+const failedEvent = (type = 'payment.failed') =>
+  JSON.stringify({ type, payload: { id: 'p_43', amount: 25000, metadata: { orderId: '42' } } })
+
+test('a failed payment marks a pending order Failed through the state machine', async () => {
+  const order = mockOrder('Pending')
+  Order.findByPk.mockResolvedValue(order)
+  const body = failedEvent()
+
+  const res = await post(body, sign(body))
+
+  expect(res.statusCode).toBe(200)
+  expect(order.status).toBe('Failed')
+  expect(OrderStatusHistory.create).toHaveBeenCalledWith(
+    expect.objectContaining({ order_id: 42, status: 'Failed', note: 'yoco event: payment.failed' }),
+    { transaction: undefined }
+  )
+})
+
+test('a late failure event never undoes a shipped order', async () => {
+  const order = mockOrder('Shipped')
+  Order.findByPk.mockResolvedValue(order)
+  const body = failedEvent('payment.cancelled')
+
+  const res = await post(body, sign(body))
+
+  expect(res.statusCode).toBe(200)
+  expect(order.status).toBe('Shipped')
+  expect(order.save).not.toHaveBeenCalled()
+})
+
+test('a retried payment after a failure is accepted', async () => {
+  const order = mockOrder('Failed')
+  Order.findByPk.mockResolvedValue(order)
+  const body = paidEvent()
+
+  const res = await post(body, sign(body))
+
+  expect(res.statusCode).toBe(200)
+  expect(order.status).toBe('Paid')
+  expect(decrementStockForOrder).toHaveBeenCalledWith(42, 'tx')
+})
+
+test('a duplicate webhook for a paid order does not take stock twice', async () => {
+  Order.findByPk.mockResolvedValue(mockOrder('Paid'))
+  const body = paidEvent()
+
+  const res = await post(body, sign(body))
+
+  expect(res.body.message).toBe('Order already marked paid')
+  expect(decrementStockForOrder).not.toHaveBeenCalled()
+})
+
+test('if stock runs out after payment the order is marked Failed', async () => {
+  const order = mockOrder('Pending')
+  Order.findByPk.mockResolvedValue(order)
+  decrementStockForOrder.mockRejectedValueOnce(new Error('Insufficient stock for Velvet'))
+  const body = paidEvent()
+
+  const res = await post(body, sign(body))
+
+  expect(res.body.message).toBe('Order failed: stock unavailable')
+  expect(order.update).toHaveBeenCalledWith({ status: 'Failed' })
+})
+
+test('rejects webhooks without a signature or without an order reference', async () => {
+  const body = paidEvent()
+  expect((await post(body, {})).statusCode).toBe(401)
+
+  const noRef = JSON.stringify({ type: 'payment.succeeded', payload: { id: 'p_1', metadata: {} } })
+  const res = await post(noRef, sign(noRef))
+  expect(res.statusCode).toBe(400)
+
+  Order.findByPk.mockResolvedValue(null)
+  Order.findOne.mockResolvedValue(null)
+  expect((await post(body, sign(body))).statusCode).toBe(404)
+})
+
+test('unknown event types are acknowledged but ignored', async () => {
+  Order.findByPk.mockResolvedValue(mockOrder('Pending'))
+  const body = JSON.stringify({ type: 'refund.succeeded', payload: { id: 'r_1', metadata: { orderId: '42' } } })
+  const res = await post(body, sign(body))
+  expect(res.body.message).toBe('Ignored event type')
 })
 
 // References (Sprint 4 updates)

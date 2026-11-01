@@ -64,7 +64,7 @@ export default function QuoteRequest() {
       return false
     }
     if (!consent) {
-      setError('Please accept the Terms & Conditions and Privacy Policy to continue.')
+      setError('Please accept the Terms of Service and Privacy Policy to continue.')
       return false
     }
     setError('')
@@ -78,6 +78,7 @@ export default function QuoteRequest() {
     phone: form.phone.trim() || null,
     message: form.message.trim(),
     submission_channel: channel,
+    popia_consent: consent, // POPIA: recorded with the quote on the server
     items: items.map(({ product_id, variant_id, quantity }) => ({
       product_id,
       quantity,
