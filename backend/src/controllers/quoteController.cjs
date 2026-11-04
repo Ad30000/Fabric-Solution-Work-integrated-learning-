@@ -6,15 +6,13 @@ const {
   Product,
   QuoteRequest,
   QuoteItem,
+  ProductVariant,
   Order,
   OrderItem,
   OrderStatusHistory,
 } = require('../models/index.cjs')
 const { requireConsent, consentRecord } = require('../services/privacyService.cjs')
-const {
-  activeVariantsByProduct,
-  resolveLineVariant,
-} = require('../services/variantService.cjs')
+const { activeVariantsByProduct, resolveLineVariant } = require('../services/variantService.cjs')
 const { effectivePrice } = require('../services/pricing.cjs')
 
 // Same product + same colour is merged; different colours stay separate lines
@@ -67,8 +65,7 @@ const createQuote = async (req, res, next) => {
   const phone = String(req.body.phone || '').trim()
   const contact = String(req.body.contact || phone || email).trim()
   const message = String(req.body.message || '').trim()
-  const submissionChannel =
-    req.body.submission_channel === 'WhatsApp' ? 'WhatsApp' : 'Website'
+  const submissionChannel = req.body.submission_channel === 'WhatsApp' ? 'WhatsApp' : 'Website'
   const items = normaliseItems(req.body.items)
 
   if (name.length < 2 || name.length > 100) {
@@ -233,6 +230,48 @@ const markQuoteSent = async (req, res, next) => {
 }
 
 /**
+ * Returns the quote lines that can't be supplied from current stock.
+ * Lines for the same product and colour are added together first.
+ * A colour line is checked against that colour's stock; other lines against
+ * the product's stock. Hidden products or colours count as 0 available.
+ */
+function findStockShortages(quoteItems) {
+  const needed = new Map()
+  for (const item of quoteItems) {
+    const variantId = item.variant_id || null
+    const key = `${item.product_id}:${variantId || ''}`
+    const entry = needed.get(key) || { item, requested: 0 }
+    entry.requested += Number(item.quantity) || 0
+    needed.set(key, entry)
+  }
+
+  const shortages = []
+  for (const { item, requested } of needed.values()) {
+    const product = item.Product
+    const variant = item.variant_id ? item.variant : null
+    let available = 0
+    if (product && product.is_active !== false) {
+      if (item.variant_id) {
+        available = variant && variant.is_active !== false ? Number(variant.stock_quantity) || 0 : 0
+      } else {
+        available = Number(product.stock_quantity) || 0
+      }
+    }
+    if (requested > available) {
+      const colour = item.color_name || variant?.color_name
+      shortages.push({
+        product_id: item.product_id,
+        variant_id: item.variant_id || null,
+        name: `${product?.name || `Product ${item.product_id}`}${colour ? ` (${colour})` : ''}`,
+        requested,
+        available,
+      })
+    }
+  }
+  return shortages
+}
+
+/**
  * POST /api/admin/quotes/:id/convert
  * Creates a live order from the quote without re-entering customer details.
  */
@@ -268,7 +307,7 @@ const convertQuote = async (req, res, next) => {
 
     const quoteItems = await QuoteItem.findAll({
       where: { quote_id: quote.quote_id },
-      include: [{ model: Product }],
+      include: [{ model: Product }, { model: ProductVariant, as: 'variant', required: false }],
       transaction,
     })
 
@@ -277,10 +316,21 @@ const convertQuote = async (req, res, next) => {
       return res.status(400).json({ message: 'Quote has no products and cannot be converted.' })
     }
 
-    const quoteEmail =
-      quote.email || (String(quote.contact).includes('@') ? quote.contact : null)
-    const quotePhone =
-      quote.phone || (!String(quote.contact).includes('@') ? quote.contact : null)
+    // Stock is only taken off when the order is paid, but an order should not
+    // be created for items (or colours) the shop can no longer supply.
+    const shortages = findStockShortages(quoteItems)
+    if (shortages.length > 0) {
+      await transaction.rollback()
+      return res.status(409).json({
+        message: `Not enough stock to convert this quote: ${shortages
+          .map((s) => `${s.name} (${s.available} available, ${s.requested} quoted)`)
+          .join('; ')}. Adjust the stock or the quote first.`,
+        shortages,
+      })
+    }
+
+    const quoteEmail = quote.email || (String(quote.contact).includes('@') ? quote.contact : null)
+    const quotePhone = quote.phone || (!String(quote.contact).includes('@') ? quote.contact : null)
 
     let userId = quote.user_id
     if (!userId && quoteEmail) {

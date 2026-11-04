@@ -61,19 +61,21 @@ describe('Sprint 3 quote request API', () => {
       ],
     })
 
-    const response = await request(app).post('/api/quotes').send({
-      popia_consent: true,
-      name: 'Anele Customer',
-      contact: '0821234567',
-      email: 'anele@example.com',
-      phone: '0821234567',
-      message: 'Please include delivery.',
-      submission_channel: 'Website',
-      items: [
-        { product_id: 1, quantity: 2 },
-        { product_id: 2, quantity: 1 },
-      ],
-    })
+    const response = await request(app)
+      .post('/api/quotes')
+      .send({
+        popia_consent: true,
+        name: 'Anele Customer',
+        contact: '0821234567',
+        email: 'anele@example.com',
+        phone: '0821234567',
+        message: 'Please include delivery.',
+        submission_channel: 'Website',
+        items: [
+          { product_id: 1, quantity: 2 },
+          { product_id: 2, quantity: 1 },
+        ],
+      })
 
     expect(response.status).toBe(201)
     expect(models.Product.findAll).toHaveBeenCalledWith(
@@ -158,8 +160,18 @@ describe('Sprint 3 quote request API', () => {
     }
     models.QuoteRequest.findByPk.mockResolvedValue(quote)
     models.QuoteItem.findAll.mockResolvedValue([
-      { quote_item_id: 1, product_id: 11, quantity: 2, Product: { price: '100.00' } },
-      { quote_item_id: 2, product_id: 12, quantity: 1, Product: { price: '200.00' } },
+      {
+        quote_item_id: 1,
+        product_id: 11,
+        quantity: 2,
+        Product: { price: '100.00', stock_quantity: 5 },
+      },
+      {
+        quote_item_id: 2,
+        product_id: 12,
+        quantity: 1,
+        Product: { price: '200.00', stock_quantity: 1 },
+      },
     ])
     models.Order.create.mockResolvedValue({ order_id: 9001 })
     models.OrderItem.bulkCreate.mockResolvedValue([])
@@ -216,5 +228,102 @@ describe('Sprint 3 quote request API', () => {
     )
     expect(models.__transaction.commit).toHaveBeenCalledTimes(1)
     expect(response.body.order.order_id).toBe(9001)
+  })
+
+  test('refuses to convert a quote when a product does not have enough stock', async () => {
+    const quote = {
+      quote_id: 402,
+      name: 'Trade Buyer',
+      contact: 'buyer@example.com',
+      admin_price: '900.00',
+      converted_order_id: null,
+      update: jest.fn(),
+    }
+    models.QuoteRequest.findByPk.mockResolvedValue(quote)
+    models.QuoteItem.findAll.mockResolvedValue([
+      {
+        product_id: 21,
+        quantity: 4,
+        Product: { name: 'Foam Roll', price: '100.00', stock_quantity: 3 },
+      },
+      {
+        product_id: 21,
+        quantity: 2,
+        Product: { name: 'Foam Roll', price: '100.00', stock_quantity: 3 },
+      },
+    ])
+
+    const response = await request(app)
+      .post('/api/admin/quotes/402/convert')
+      .set('Authorization', `Bearer ${adminToken()}`)
+      .send({})
+
+    expect(response.status).toBe(409)
+    expect(response.body.message).toMatch(/Not enough stock/)
+    expect(response.body.shortages).toEqual([
+      expect.objectContaining({ product_id: 21, name: 'Foam Roll', requested: 6, available: 3 }),
+    ])
+    expect(models.Order.create).not.toHaveBeenCalled()
+    expect(quote.update).not.toHaveBeenCalled()
+    expect(models.__transaction.rollback).toHaveBeenCalledTimes(1)
+  })
+
+  test("checks a colour line against that colour's stock, not the product total", async () => {
+    const quote = {
+      quote_id: 403,
+      name: 'Trade Buyer',
+      contact: 'buyer@example.com',
+      admin_price: '500.00',
+      converted_order_id: null,
+      update: jest.fn(),
+    }
+    models.QuoteRequest.findByPk.mockResolvedValue(quote)
+    models.QuoteItem.findAll.mockResolvedValue([
+      {
+        product_id: 31,
+        variant_id: 7,
+        color_name: 'Navy',
+        quantity: 5,
+        Product: { name: 'Velvet', price: '100.00', stock_quantity: 40 },
+        variant: { variant_id: 7, color_name: 'Navy', stock_quantity: 2, is_active: true },
+      },
+    ])
+
+    const response = await request(app)
+      .post('/api/admin/quotes/403/convert')
+      .set('Authorization', `Bearer ${adminToken()}`)
+      .send({})
+
+    expect(response.status).toBe(409)
+    expect(response.body.shortages[0]).toEqual(
+      expect.objectContaining({ name: 'Velvet (Navy)', requested: 5, available: 2 })
+    )
+    expect(models.Order.create).not.toHaveBeenCalled()
+  })
+
+  test('treats a hidden product as out of stock when converting', async () => {
+    models.QuoteRequest.findByPk.mockResolvedValue({
+      quote_id: 404,
+      name: 'Trade Buyer',
+      contact: 'buyer@example.com',
+      admin_price: '100.00',
+      converted_order_id: null,
+      update: jest.fn(),
+    })
+    models.QuoteItem.findAll.mockResolvedValue([
+      {
+        product_id: 41,
+        quantity: 1,
+        Product: { name: 'Old Tacks', price: '100.00', stock_quantity: 50, is_active: false },
+      },
+    ])
+
+    const response = await request(app)
+      .post('/api/admin/quotes/404/convert')
+      .set('Authorization', `Bearer ${adminToken()}`)
+      .send({})
+
+    expect(response.status).toBe(409)
+    expect(response.body.shortages[0]).toEqual(expect.objectContaining({ available: 0 }))
   })
 })
